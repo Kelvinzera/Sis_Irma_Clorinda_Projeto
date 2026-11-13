@@ -1,0 +1,1455 @@
+/* Sidebar expandida */
+.main-sidebar {
+    width: 400px !important;
+    transition: width 0.3s;
+}
+
+/* Sidebar recolhida */
+.sidebar-collapse .main-sidebar {
+    width: 80px !important;
+    /* valor típico recolhido */
+}
+
+/* Conteúdo interno da sidebar recolhida */
+.sidebar-collapse .main-sidebar .nav-link p {
+    display: none;
+    /* esconde o texto dos links */
+}
+
+.sidebar-collapse .main-sidebar .brand-text {
+    font-size: 0;
+    /* oculta o texto da logo também */
+}
+
+/* Ajusta a posição do conteúdo quando recolhido */
+.content-wrapper,
+.main-footer {
+    margin-left: 400px !important;
+    /* Ajusta o conteúdo principal */
+    transition: margin-left 0.3s;
+}
+
+.sidebar-collapse .content-wrapper,
+.sidebar-collapse .main-footer {
+    margin-left: 80px !important;
+}
+
+/* Ajusta a posição do main-header (onde o botão hamburguer está) */
+.main-header {
+    margin-left: 400px !important;
+    /* Move o header quando a sidebar está expandida */
+    transition: margin-left 0.3s;
+}
+
+.sidebar-collapse .main-header {
+    margin-left: 80px !important;
+    /* Move o header quando a sidebar está recolhida */
+}
+
+/* Ajusta a navbar-nav dentro do header (se houver) */
+@media (min-width: 768px) {
+    /* Pode ser necessário ajustar o padding ou position do elemento que contém o botão hamburguer,
+       se ele não for o próprio .main-header ou se tiver um posicionamento específico.
+       Por exemplo, se o botão hamburguer for um item de navbar (navbar-toggler ou similar),
+       ele pode estar dentro de um elemento com 'float: left' ou 'position: absolute'.
+    */
+
+    /* Exemplo: Se o botão estiver dentro de um elemento com uma classe específica no header */
+    /* .main-header .navbar-toggler {
+        left: 400px; // Ou right, dependendo de como está posicionado
+        transition: left 0.3s;
+    }
+    .sidebar-collapse .main-header .navbar-toggler {
+        left: 80px;
+    } */
+}
+
+/* Cor para o switch quando está LIGADO (ATIVO) */
+/* Isso define a cor do fundo da "pílula" do switch quando marcado */
+.custom-control-input:checked~.custom-control-label::before {
+    background-color: #28a745;
+    /* Verde Bootstrap 'success' */
+    border-color: #28a745;
+    /* Opcional: Define a borda com a mesma cor */
+}
+
+/* Cor para o switch quando está DESLIGADO (INATIVO) */
+/* Isso define a cor do fundo da "pílula" do switch quando NÃO marcado */
+.custom-control-input:not(:checked)~.custom-control-label::before {
+    background-color: #dc3545;
+    /* Vermelho Bootstrap 'danger' */
+    border-color: #dc3545;
+    /* Opcional: Define a borda com a mesma cor */
+}
+
+/* Opcional: Para remover o box-shadow padrão (azul/cinza) que aparece ao clicar/focar no switch */
+.custom-control-input:focus~.custom-control-label::before {
+    box-shadow: none !important;
+}
+
+/* Opcional: Para mudar a cor do "círculo" do switch (o thumb) */
+/* Isso pode ser um pouco mais complexo dependendo da versão do Bootstrap */
+/*
+.custom-control-input:checked ~ .custom-control-label::after {
+  background-color: #ffffff; // Ou outra cor para o thumb quando ligado
+}
+.custom-control-input:not(:checked) ~ .custom-control-label::after {
+  background-color: #f8f9fa; // Cor padrão do Bootstrap para o thumb quando desligado
+}
+*/
+
+#tableResultCategoriaDespesa th,
+#tableResultCategoriaDespesa td {
+    border-left: none !important;
+    border-right: none !important;
+}
+
+/* Opcional: Garante uma linha horizontal suave no fundo de cada linha, estilo listagem limpa */
+#tableResultCategoriaDespesa tr {
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* 1. Remove as bordas verticais e suaviza as horizontais (o que já fizemos) */
+#tableResultCategoriaDespesa th,
+#tableResultCategoriaDespesa td {
+    border-left: none !important;
+    border-right: none !important;
+    vertical-align: middle !important;
+    /* Garante tudo alinhado ao centro verticalmente */
+    padding: 12px 8px !important;
+    /* Aumenta levemente o respiro da linha */
+}
+
+/* 2. Estilo diferenciado para a linha do PAI (Destaque sutil) */
+.linha-pai {
+    background-color: #fdfdfd !important;
+    /* Um off-white quase imperceptível */
+    font-weight: 600;
+}
+
+/* 3. Estilo diferenciado para as SUBCATEGORIAS (Recuo e suavização) */
+.linha-filho td:nth-child(3) {
+    /* Aplica o ajuste na coluna do Nome */
+    padding-left: 25px !important;
+    /* Cria o recuo hierárquico direto pelo CSS */
+    color: #555555;
+    font-size: 0.95rem;
+}
+
+/* 4. Deixar os Badges/Badges de Categoria Principal mais discretos */
+.badge {
+    font-weight: 500;
+    padding: 5px 8px;
+    border-radius: 4px;
+}
+
+/* Aplica o layout fixo em todas as tabelas para respeitarem os limites de largura */
+table {
+    width: 100%;
+    min-width: 600px;
+    /* NOVO: garante uma largura mínima legível;
+                               é o que faz a tabela "vazar" do container
+                               quando o conteúdo pede mais espaço, habilitando o scroll */
+    table-layout: auto;
+    /* ANTES: fixed — trocado pra auto, assim cada coluna
+                               cresce conforme o conteúdo, em vez de espremer tudo
+                               em frações iguais e forçar quebra */
+    border-collapse: collapse;
+}
+
+/* Impede quebra de linha e de palavras em todas as células */
+th,
+td {
+    white-space: nowrap;
+    /* ANTES: normal — não quebra linha */
+    overflow-wrap: normal;
+    /* ANTES: anywhere — não quebra palavra em qualquer ponto */
+    word-break: normal;
+    /* ANTES: break-word — não força quebra de palavra */
+}
+
+/* Garante que a primeira coluna (geralmente o ID) nunca quebre texto */
+th:first-child,
+td:first-child {
+    width: 70px;
+    /* Ajuste o tamanho mínimo necessário */
+    white-space: nowrap;
+    /* Impede o texto de quebrar linha de jeito nenhum */
+}
+
+/* Containers Segmentados */
+.container-secao {
+    background-color: #f8f9fa;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.container-secao-titulo {
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #495057;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 8px;
+}
+
+.descricao-tipo-aprazamento {
+    background-color: #ffffff;
+    border: 1px dashed #ced4da;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: .85rem;
+    color: #495057;
+    width: 100%;
+}
+
+.bloco-condicional {
+    display: none;
+}
+
+.bloco-condicional.ativo {
+    display: block;
+}
+
+.preview-horarios {
+    background-color: #ffffff;
+    border: 1px dashed #ced4da;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: .85rem;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.preview-horarios .badge {
+    margin: 2px 3px 2px 0;
+    font-size: 13px;
+}
+
+.badge-tipo-fixo {
+    background-color: #17a2b8;
+    color: #fff;
+}
+
+.badge-tipo-sos {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge-tipo-acm {
+    background-color: #6f42c1;
+    color: #fff;
+}
+
+.badge-tipo-unica {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+.badge-tipo-ataque {
+    background-color: #fd7e14;
+    color: #fff;
+}
+
+.btn-expand {
+    background-color: transparent;
+    border: 1px solid #ced4da;
+    color: #495057;
+    cursor: pointer;
+    border-radius: 4px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.btn-expand:hover {
+    background-color: #e9ecef;
+    color: #007bff;
+}
+
+.detail-row {
+    display: none;
+    background-color: #f8f9fa;
+}
+
+.detail-row.open {
+    display: table-row;
+}
+
+.custom-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 5px;
+}
+
+.texto-entrada {
+    color: #28a745 !important;
+    font-weight: bold;
+}
+
+.texto-saida {
+    color: #dc3545 !important;
+    font-weight: bold;
+}
+
+.badge-status {
+    min-width: 90px;
+    display: inline-block;
+}
+
+.condicional-container {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #dee2e6;
+    margin-bottom: 15px;
+}
+
+/* Estilos auxiliares para o fluxo passo a passo */
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #0d6efd;
+    color: white;
+    font-weight: bold;
+    margin-right: 12px;
+}
+
+.step-container {
+    border-left: 3px solid #e9ecef;
+    padding-left: 20px;
+    margin-left: 15px;
+    padding-bottom: 30px;
+}
+
+.step-container:last-child {
+    border-left: none;
+    padding-bottom: 0;
+}
+
+/* ========================================================
+   ESTILIZAÇÃO DE ÁRVORE PARA 2º E 3º NÍVEIS (ADMINLTE 3)
+   ======================================================== */
+
+/* --------------------------------------------------------
+   1. SEGUNDO NÍVEL
+   -------------------------------------------------------- */
+
+/* Linha guia vertical para o sub-menu do 2º nível */
+.nav-sidebar>.nav-item>.nav-treeview {
+    border-left: 2px solid rgba(255, 255, 255, 0.15);
+    /* Linha sutil */
+    margin-left: 1.2rem;
+    /* Posiciona a linha em relação ao item pai */
+    margin-top: 0.2rem;
+    margin-bottom: 0.2rem;
+}
+
+/* Links do 2º nível */
+.nav-sidebar>.nav-item>.nav-treeview>.nav-item>.nav-link {
+    padding-left: 1rem !important;
+    font-size: 0.9rem;
+    opacity: 0.9;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Hover no 2º nível */
+.nav-sidebar>.nav-item>.nav-treeview>.nav-item>.nav-link:hover {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    padding-left: 1.25rem !important;
+    /* Deslocamento tátil */
+    color: #fff !important;
+}
+
+/* --------------------------------------------------------
+   2. TERCEIRO NÍVEL
+   -------------------------------------------------------- */
+
+/* Linha guia vertical para o sub-menu do 3º nível */
+.nav-sidebar .nav-treeview .nav-treeview {
+    border-left: 2px solid rgba(255, 255, 255, 0.2);
+    /* Linha um pouco mais marcada */
+    margin-left: 1rem;
+    /* Recuo em relação ao 2º nível */
+    margin-top: 0.2rem;
+    margin-bottom: 0.2rem;
+}
+
+/* Links do 3º nível */
+.nav-sidebar .nav-treeview .nav-treeview .nav-link {
+    padding-left: 1rem !important;
+    font-size: 0.83rem;
+    /* Fonte um pouco menor */
+    opacity: 0.85;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Ícones dos itens do 3º nível */
+.nav-sidebar .nav-treeview .nav-treeview .nav-link .nav-icon {
+    font-size: 0.75rem !important;
+    margin-right: 0.4rem;
+}
+
+/* Hover no 3º nível */
+.nav-sidebar .nav-treeview .nav-treeview .nav-link:hover {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    padding-left: 1.25rem !important;
+    color: #fff !important;
+}
+
+/* --------------------------------------------------------
+   3. ESTADO ATIVO (Para 2º e 3º níveis)
+   -------------------------------------------------------- */
+
+.nav-sidebar .nav-treeview .nav-link.active {
+    opacity: 1;
+    background-color: #007bff !important;
+    /* Cor principal de destaque */
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+/* ========================================================
+   ESTILIZAÇÃO PADRONIZADA E MONOCROMÁTICA (ADMINLTE 3)
+   ======================================================== */
+
+/* 1. Padronização dos Ícones (Sem cores misturadas) */
+.nav-sidebar .nav-icon {
+    color: rgba(255, 255, 255, 0.6) !important;
+    /* Tom cinza/suave único */
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+/* Ícone acende ao passar o mouse ou no item ativo */
+.nav-sidebar .nav-link:hover .nav-icon,
+.nav-sidebar .nav-link.active .nav-icon {
+    color: #ffffff !important;
+}
+
+/* 2. Destaque Sutil de Item Ativo */
+.nav-sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border-left: 3px solid #3c8dbc !important;
+    /* Borda discreta em tom azul padrão */
+    box-shadow: none !important;
+    font-weight: 500;
+}
+
+/* 3. Botão Sair - Discreto e Elegante */
+.btn-logout-custom {
+    background-color: rgba(220, 53, 69, 0.08) !important;
+    border: 1px solid rgba(220, 53, 69, 0.2) !important;
+    color: #dc3545 !important;
+    transition: all 0.2s ease-in-out;
+    border-radius: 4px;
+}
+
+.btn-logout-custom:hover {
+    background-color: rgba(220, 53, 69, 0.2) !important;
+    color: #ff6b6b !important;
+}
+
+.btn-logout-custom .nav-icon {
+    color: #dc3545 !important;
+}
+
+/* 4. Linhas Guia de Árvore (2º e 3º Níveis) */
+.nav-sidebar>.nav-item>.nav-treeview {
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    margin-left: 1.2rem;
+    margin-top: 0.2rem;
+    margin-bottom: 0.2rem;
+}
+
+.nav-sidebar .nav-treeview .nav-treeview {
+    border-left: 1px dashed rgba(255, 255, 255, 0.15);
+    margin-left: 1rem;
+    margin-top: 0.2rem;
+    margin-bottom: 0.2rem;
+}
+
+/* Recuos e Fontes */
+.nav-sidebar>.nav-item>.nav-treeview>.nav-item>.nav-link {
+    padding-left: 1rem !important;
+    font-size: 0.88rem;
+    opacity: 0.85;
+}
+
+.nav-sidebar .nav-treeview .nav-treeview .nav-link {
+    padding-left: 1rem !important;
+    font-size: 0.82rem;
+    opacity: 0.8;
+}
+
+/* Hover suave nos sub-itens */
+.nav-sidebar .nav-treeview .nav-link:hover {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    padding-left: 1.2rem !important;
+    color: #fff !important;
+}
+
+
+/* Mesmo CSS da tela de login para manter o padrão */
+body.login-page {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    height: 100vh;
+}
+
+.login-box {
+    width: 420px;
+    margin-top: -50px;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.login-logo b {
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.login-box .form-control {
+    border-radius: 8px 0 0 8px;
+    border: 1px solid #ced4da;
+    padding: 22px 15px;
+}
+
+select.form-control {
+    padding: 6px 15px;
+}
+
+.input-group-text {
+    border-radius: 0 8px 8px 0;
+    background-color: #fff;
+    border-left: none;
+    color: #6c757d;
+}
+
+.btn-primary {
+    background: linear-gradient(to right, #0062E6, #33AEFF);
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: opacity 0.3s ease;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+    background: linear-gradient(to right, #0062E6, #33AEFF);
+}
+
+.login-box-msg {
+    font-size: 1.05rem;
+    color: #495057;
+    padding-bottom: 20px;
+    text-align: center;
+}
+
+.link-voltar {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #6c757d;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.link-voltar:hover {
+    color: #343a40;
+}
+
+
+/* Estilo Customizado Moderno */
+body.login-page {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    height: 100vh;
+}
+
+.login-box {
+    width: 420px;
+    margin-top: -50px;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.login-logo b {
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.form-control {
+    border-radius: 8px 0 0 8px;
+    border: 1px solid #ced4da;
+    padding: 22px 15px;
+}
+
+.input-group-text {
+    border-radius: 0 8px 8px 0;
+    background-color: #fff;
+    border-left: none;
+    color: #6c757d;
+}
+
+.btn-primary {
+    background: linear-gradient(to right, #0062E6, #33AEFF);
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: opacity 0.3s ease;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+    background: linear-gradient(to right, #0062E6, #33AEFF);
+}
+
+.login-box-msg {
+    font-size: 1.1rem;
+    color: #495057;
+    padding-bottom: 25px;
+}
+
+.link-recuperar {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: #0062E6;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.link-recuperar:hover {
+    text-decoration: underline;
+}
+
+
+/*config validação css*/
+/* CSS global, pode ir no seu arquivo de estilos principal */
+.input-group.campo-invalido .form-control,
+.input-group.campo-invalido .input-group-text {
+    border-color: #dc3545 !important;
+    /*background-color: #fff5f5;*/
+}
+
+.input-group.campo-invalido .input-group-text {
+    color: #dc3545;
+}
+
+.input-group.campo-invalido .form-control.is-invalid {
+    border-color: #dc3545;
+    /* deixa só a cor, sem duplicar */
+    background-image: none;
+    /* remove o ícone de alerta que o Bootstrap injeta no fundo do input */
+}
+
+.input-group.campo-valido .form-control,
+.input-group.campo-valido .input-group-text {
+    border-color: #28a745 !important;
+}
+
+
+.mes-btn {
+    border: 1px solid #dee2e6;
+    border-radius: .375rem;
+    padding: .5rem .25rem;
+    text-align: center;
+    cursor: pointer;
+    font-size: .85rem;
+    background: #fff;
+    transition: all .15s ease;
+}
+
+.mes-btn:hover {
+    border-color: #007bff;
+}
+
+.mes-btn.selecionado {
+    background: #007bff;
+    border-color: #007bff;
+    color: #fff;
+    font-weight: bold;
+}
+
+.mes-btn.fechado {
+    background: #f8f9fa;
+    color: #6c757d;
+    position: relative;
+}
+
+.mes-btn.fechado::after {
+    content: "\f023";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    font-size: .65rem;
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    opacity: .6;
+}
+
+.mes-btn.futuro {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.mes-btn {
+    border: 1px solid #dee2e6;
+    border-radius: .375rem;
+    padding: .5rem .25rem;
+    text-align: center;
+    cursor: pointer;
+    font-size: .85rem;
+    background: #fff;
+    transition: all .15s ease;
+}
+
+.mes-btn:hover {
+    border-color: #007bff;
+}
+
+.mes-btn.selecionado {
+    background: #007bff;
+    border-color: #007bff;
+    color: #fff;
+    font-weight: bold;
+}
+
+.mes-btn.fechado {
+    background: #f8f9fa;
+    color: #6c757d;
+    position: relative;
+}
+
+.mes-btn.fechado::after {
+    content: "\f023";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    font-size: .65rem;
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    opacity: .6;
+}
+
+.mes-btn.futuro {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+:root {
+    --pf-navy: #1F3A5F;
+    --pf-navy-deep: #16293F;
+    --pf-teal: #2B8C7E;
+    --pf-teal-soft: #E6F2F0;
+    --pf-bg: #F6F7F9;
+    --pf-card: #FFFFFF;
+    --pf-line: #E2E5EA;
+    --pf-text: #26303D;
+    --pf-text-muted: #6B7583;
+    --pf-amber: #B8792B;
+    --pf-amber-soft: #FBF1E4;
+    --pf-red: #C0392B;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--pf-bg);
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--pf-text);
+    /*padding: 32px 16px 64px;*/
+}
+
+.pf-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.pf-eyebrow {
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--pf-text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.pf-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--pf-navy-deep);
+    margin-bottom: 24px;
+}
+
+/* ---- Card ---- */
+.pf-card {
+    background: var(--pf-card);
+    border: 1px solid var(--pf-line);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.pf-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pf-navy-deep);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--pf-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+label.pf-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--pf-text-muted);
+    margin-bottom: 5px;
+    display: block;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--pf-line) !important;
+    font-size: 14px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--pf-navy);
+    box-shadow: 0 0 0 3px rgba(31, 58, 95, .10);
+}
+
+.select2-container .select2-selection--single {
+    height: 38px !important;
+    display: flex;
+    align-items: center;
+    border-color: var(--pf-line) !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 36px !important;
+    font-size: 14px;
+}
+
+/* ---- Buttons ---- */
+.btn-pf-primary {
+    background: var(--pf-navy);
+    border-color: var(--pf-navy);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 18px;
+}
+
+.btn-pf-primary:hover {
+    background: var(--pf-navy-deep);
+    border-color: var(--pf-navy-deep);
+    color: #fff;
+}
+
+.btn-pf-toggle {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--pf-line);
+    background: #fff;
+    color: var(--pf-navy);
+    transition: all 0.2s ease;
+}
+
+.btn-pf-toggle:hover {
+    background: var(--pf-teal-soft);
+    border-color: var(--pf-teal);
+    color: var(--pf-teal);
+}
+
+.btn-pf-toggle.is-active {
+    background: var(--pf-navy);
+    color: #fff;
+    border-color: var(--pf-navy);
+    transform: rotate(90deg);
+}
+
+/* ---- Master & Detail Table ---- */
+.pf-table-wrap {
+    border: 1px solid var(--pf-line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+}
+
+table.pf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 0;
+}
+
+table.pf-table>thead>tr>th {
+    background: #FAFBFC;
+    text-align: left;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--pf-text-muted);
+    font-weight: 600;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--pf-line);
+}
+
+table.pf-table>tbody>tr>td {
+    /*padding: 12px 14px;*/
+    border-bottom: 1px solid var(--pf-line);
+    vertical-align: middle;
+}
+
+.pf-master-row:hover {
+    background-color: #F8FAFC;
+}
+
+.pf-mono {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+}
+
+/* Linha de Detalhes (Sub-tabela) */
+.pf-detail-row {
+    background-color: #F4F6F8;
+}
+
+.pf-detail-container {
+    padding: 14px 20px 18px 48px;
+    border-left: 3px solid var(--pf-navy);
+}
+
+.pf-detail-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--pf-navy);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pf-subtable {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--pf-line);
+    border-radius: 6px;
+    font-size: 12.5px;
+}
+
+.pf-subtable th {
+    background: #F1F3F5;
+    padding: 8px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--pf-text-muted);
+}
+
+.pf-subtable td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--pf-line);
+}
+
+.pf-subtable tr:last-child td {
+    border-bottom: none;
+}
+
+/* Badges */
+.pf-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.pf-badge-paid {
+    background: #E6F4EA;
+    color: #137333;
+}
+
+.pf-badge-open {
+    background: var(--pf-amber-soft);
+    color: var(--pf-amber);
+}
+
+/* Toast */
+.pf-toast-region {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2000;
+}
+
+/* Estilização Customizada do Módulo Financeiro */
+.pf-shell {
+    padding: 15px;
+}
+
+.pf-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6c757d;
+    letter-spacing: 0.5px;
+}
+
+.pf-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+.pf-card {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e9ecef;
+}
+
+.pf-section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #343a40;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #f1f3f5;
+    padding-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pf-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #495057;
+    margin-bottom: 6px;
+}
+
+.btn-pf-primary {
+    background-color: #007bff;
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-pf-primary:hover {
+    background-color: #0056b3;
+    color: #fff;
+}
+
+/* CSS OBRIGATÓRIO DA TABELA EXPANSÍVEL */
+.table-planos {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.table-planos thead th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.btn-expand {
+    background: none;
+    border: none;
+    color: #007bff;
+    cursor: pointer;
+    transition: transform 0.2s;
+    font-size: 14px;
+    padding: 2px 8px;
+}
+
+.btn-expand.open {
+    transform: rotate(90deg);
+    color: #28a745;
+}
+
+.detail-row {
+    display: none;
+    background-color: #fcfcfc;
+}
+
+.detail-container {
+    padding: 15px 30px !important;
+    background-color: #f8f9fa;
+    border-left: 4px solid #007bff;
+}
+
+.subtable-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #495057;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+/*pagina CADASTRO_MEDICAMENTO*/
+/* Ajuste fino para encaixar organicamente o select de medida no input-group */
+/* Cabeçalho superior do bloco */
+.style-header-composicao {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Ajuste do Select de Medida junto ao input */
+.input-group .style-select-medida {
+    max-width: 110px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.input-group .style-select-medida:focus {
+    box-shadow: none;
+    border-color: #ced4da;
+}
+
+/* Ajustes visuais do Select2 para linhas compactas */
+.select2-container--bootstrap4 .select2-selection--single {
+    height: calc(1.8125rem + 2px) !important;
+    padding: .25rem .5rem !important;
+    font-size: .875rem !important;
+    line-height: 1.5 !important;
+}
+
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+    line-height: 1.25rem !important;
+    padding-left: 0 !important;
+}
+
+/* Efeito hover nas linhas */
+.linha-composicao {
+    transition: all 0.15s ease-in-out;
+}
+
+.linha-composicao:hover {
+    border-color: #b8daff !important;
+}
+
+/* pagina entrada medicamento*/
+
+.icone-expansao {
+    transition: transform .2s;
+}
+
+.icone-expansao.aberto {
+    transform: rotate(90deg);
+}
+
+/*pg receita item / aprazamento*/
+.justificativa-desc {
+    background-color: #f8f9fa;
+    border: 1px solid #d8d8d8;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #333;
+}
+
+/*pg receita item / aprazamento badges vazadas*/
+.badge-vazado {
+    background: transparent;
+    border: 1px solid currentColor;
+    font-weight: 600;
+}
+
+.badge-vazado-primary {
+    color: #0069d9;
+}
+
+.badge-vazado-success {
+    color: #1e7e34;
+}
+
+.badge-vazado-warning {
+    color: #b45f06;
+}
+
+.badge-vazado-danger {
+    color: #c82333;
+}
+
+.badge-vazado-info {
+    color: #138496;
+}
+
+.badge-vazado-secondary {
+    color: #6c757d;
+}
+
+.badge-vazado-tipo {
+    color: #6f42c1;
+}
+
+
+/*EVENTOS/CALENDÁRIO*/
+
+/* ===== Legenda ===== */
+.evento-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.evento-legenda-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.evento-legenda-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    border: 1px solid #dee2e6;
+    background: #fff;
+    font-size: 11.5px;
+    color: #495057;
+    line-height: 1.2;
+}
+
+.evento-legenda-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+/* ===== Calendário ===== */
+#calendario {
+    min-height: 700px;
+}
+
+/* Cartão do evento */
+.fc-event {
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.evento-card-conteudo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 2px;
+    overflow: hidden;
+}
+
+.evento-card-icone {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    opacity: .9;
+}
+
+.evento-card-conteudo .fc-event-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+/* Eventos cancelados */
+.evento-cancelado {
+    opacity: .55;
+}
+
+.evento-cancelado .fc-event-title {
+    text-decoration: line-through;
+}
+
+/* ===== Botões do toolbar: alinhar com AdminLTE ===== */
+.fc .fc-button {
+    border-radius: 4px;
+    font-size: 13px;
+    padding: 4px 10px;
+}
+
+.fc .fc-toolbar-title {
+    font-size: 1.15rem;
+    color: #495057;
+}
+
+/* ===== Responsivo ===== */
+@media (max-width: 767.98px) {
+    .fc .fc-toolbar {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    #calendario {
+        min-height: 560px;
+    }
+}
+
+
+/*EVENTO/CALENDÁRIO*/
+
+.evento-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 2rem;
+}
+
+.evento-legenda-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem .9rem;
+}
+
+.evento-legenda-chip {
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.evento-legenda-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 3px;
+}
+
+.evento-card-conteudo {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 0 3px;
+}
+
+.evento-card-icone {
+    margin-right: 4px;
+    font-size: .75rem;
+}
+
+.fc-event.evento-card {
+    border-width: 2px;
+    cursor: pointer;
+}
+
+.evento-cancelado {
+    opacity: .55;
+}
+
+.evento-cancelado .fc-event-title {
+    text-decoration: line-through;
+}
+
+.evento-realizado {
+    opacity: .75;
+}
+
+.evento-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.evento-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #e9ecef;
+    border-radius: 1rem;
+    padding: .15rem .3rem .15rem .7rem;
+    font-size: .8rem;
+}
+
+.evento-chip button {
+    border: 0;
+    background: none;
+    color: #dc3545;
+    margin-left: .3rem;
+    padding: 0 .3rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
+
+/*continuação (foco dos tipos de evento no calendário)*/
+/* Efeito de Filtro no Calendário */
+.fc-event.evento-filtrado-fora {
+    opacity: 0.2 !important;
+    filter: grayscale(100%) !important;
+    transition: all 0.3s ease;
+}
+
+.fc-event {
+    transition: all 0.3s ease;
+}
+
+/* Destaque no chip da legenda quando estiver ativo */
+.evento-legenda-chip.ativo {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+    font-weight: bold;
+    box-shadow: inset 0 0 0 1px #6c757d;
+}

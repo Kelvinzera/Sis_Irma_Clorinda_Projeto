@@ -1,0 +1,329 @@
+<?php
+
+define('PATH', $_SERVER['DOCUMENT_ROOT'] . '/Sis_Irma_Clorinda_Projeto/Sis_Irma_Clorinda/src/');
+
+//FUNÇÕES
+//SOMENTE EXEMPLOS ESSAS ABAIXO:
+const CADASTRAR_TIPO_DESTINO = "CadastrarTipoDestino";
+const ALTERAR_TIPO_DESTINO = "AlterarTipoDestino";
+const EXCLUIR_TIPO_DESTINO = "ExcluirTipoDestino";
+
+//RECEITA MÉDICA
+const RECEITA_ATIVA = 1;
+const RECEITA_VENCIDA = 0;
+
+const GRUPO_RECEITA_MEDICA = 60;
+
+
+// MEDICAMENTO
+const ID_TIPO_MEDICAMENTO = 48;
+const ID_NIVEL_CONTROLE_MEDICAMENTO = 49;
+const GRUPO_UND_MEDIDA_CONCENTRACAO_MEDICAMENTO = 73;
+const GRUPO_UND_BASE_ESTOQUE_MEDICAMENTO = 76;
+
+const MEDICAMENTO_CONTROLADO = 1;
+const MEDICAMENTO_NAO_CONTROLADO = 2;
+
+const GRUPO_LISTA_PRINCIPIO_ATIVO_MEDICAMENTO = 74;
+
+
+
+// MOVIMENTAÇÃO MEDICAMENTO
+const GRUPO_TIPO_MOVIMENTACAO_MEDICAMENTO = 72;
+const GRUPO_JUSTIFICATIVA_ENTRADA_MEDICAMENTO = 82;
+const GRUPO_JUSTIFICATIVA_SAIDA_MEDICAMENTO = 83;
+
+const COMPRA_CLINICA = 148;
+const DOACAO = 149;
+const COMPRA_DEDICADA_PACIENTE = 151;
+
+const AJUSTE_ENTRADA = 150;
+const AJUSTE_SAIDA = 231;
+
+const ENTRADA_ALTERADA           =  1;
+const ENTRADA_NAO_ENCONTRADA     = -1;
+const ENTRADA_DADOS_INVALIDOS    = -2;
+const ENTRADA_QTD_ABAIXO_CONSUMO = -3;
+const ENTRADA_PRODUTO_VENCIDO = -4;
+
+
+
+//RECEITA MEDICA ITEM
+//---status
+const TRATAMENTO_ATIVO = 1;
+const TRATAMENTO_SUSPENSO = 2;
+const TRATAMENTO_ENCERRADO = 3;
+
+
+
+//APRAZAMENTO
+const GRUPO_UND_MED_APRAZAMENTO = 62;
+
+const GRUPO_TIPO_APRAZAMENTO = 63;
+const GRUPO_JUSTIFICATIVA_BAIXA_FORA_HORARIO_APRAZAMENTO = 77;
+const GRUPO_TIPO_INTERVALO = 64;
+
+const TIPO_APRAZ_HORARIO_FIXO        = 110;
+const TIPO_APRAZ_ATAQUE_MANUTENCAO   = 111;
+const TIPO_APRAZ_SOS                 = 112;
+const TIPO_APRAZ_ACM                 = 113;
+const TIPO_APRAZ_DOSE_UNICA          = 114;
+const TIPO_APRAZ_VOLUME_EM_PERIODO   = 115;
+const TIPO_APRAZ_HORARIO_IRREGULAR   = 186;
+
+const UND_ESTOQUE_ML = 183;
+
+const GRUPO_TOLERANCIA_BAIXA_MINUTOS = 78;
+const TOLERANCIA_BAIXA_PADRAO_MINUTOS = 60;
+const JUSTIFICATIVA_OUTRO = 199;
+
+const GRUPO_MOTIVO_NAO_ADMINISTRACAO = 79;
+const OUTRO_MOTIVO_NAO_ADMINISTRACAO = 210;
+
+const GRUPO_MOTIVO_ESTORNO_ADMINISTRACAO = 80;
+const OUTRO_MOTIVO_ESTORNO_ADMINISTRACAO = 221;
+
+const GRUPO_MOTIVO_SUSPENSAO_ADMINISTRACAO = 81;
+const OUTRO_MOTIVO_SUSPENSAO_ADMINISTRACAO = 228;
+
+
+/*msgs aprazamento*/
+const ESTOQUE_INSUFICIENTE        = -2;
+const DOSE_INESISTENTE_OU_BAIXADA = -3;
+const DOSE_SOMENTE_VOLUME_ML      = -4;
+const TEMPO_MAIOR_DE_ZERO         = -5;
+const VOLUME_EXCEDE_PRESCRICAO    = -6;
+
+const DADOS_INVALIDOS      = -7;
+const ITEM_FORA_DO_PERIODO = -8;
+const SOS_INTERVALO_MINIMO = -9;
+const SOS_LIMITE_24H       = -10;
+
+const DATA_FINAL_INVALIDA       = -11;
+const JUSTIFICATIVA_BAIXA_OBRIGATORIA = -12;
+const DOSE_ANTERIOR_PENDENTE = -13;
+
+const PLANO_COM_DOSE_ADM = -14;
+const SUSPENSO = -15;
+
+
+/////FINANCEIRO
+// CONTA BANCÁRIA
+const GRUPO_TIPO_CONTA_BACARIA = 41;
+const CONTA_BANCARIA_ATIVA = 1;
+
+const ID_GRUPO_FINANCEIRO_TIPO_CONTA = 41;
+const ID_GRUPO_FINANCEIRO_STATUS_CONTA = 42;
+
+
+//CATEGORIA_DESPESA
+const ID_GRUPO_TIPO_CATEGORIA_DESPESA = 50;
+const ITEM_STATUS_CATEGORIA_DESPESA = 51;
+const ITEM_COR_CATEGORIA_DESPESA = 52;
+
+const ITEM_DESPESA_ACOLHIMENTO_BENEFICENTE = 27;
+
+
+//CATEGORIA_RECEITA
+const ID_GRUPO_TIPO_CATEGORIA_RECEITA = 53;
+const ITEM_STATUS_CATEGORIA_RECEITA = 54;
+
+const ITEM_RECEITA_MENSALIDADE_GERAL = 10;
+
+
+//MOV FINANCEIRA
+const ID_GRUPO_TIPO_MOV_FINANCEIRA = 65;
+const ID_GRUPO_FORMA_MOV_FINANCEIRA = 66;
+
+const MOV_ENTRADA = 118;
+const MOV_SAIDA = 119;
+
+const ITEM_TIPO_PESSOA_FORNECEDOR = 0; //Pessoa Fornecedora de alguma coisa
+
+const MOV_FINANCEIRA_EM_ABERTO = 1;
+const MOV_FINANCEIRA_PAGO = 2;
+const MOV_FINANCEIRA_VENCIDO = 3;
+const MOV_FINANCEIRA_RECUSADO = 4;
+//const MOV_FINANCEIRA_ESTORNADO = 5;
+
+const MOV_FINANCEIRA_CONCILIADA = 1;
+const MOV_FINANCEIRA_NAO_CONCILIADA = 2;
+
+
+// PLANO_FINANCEIRO
+const TIPO_ENTRADA_RECEITA = 118;
+const TIPO_SAIDA_DESPESA = 119;
+const TIPO_SAIDA_ACOLHIMENTO_BENEFICIENTE = 126;
+
+
+// FECHAMENTO_FINANCEIRO
+const STAUS_PERIODO_FECHADO_FECHAMENTO_FINANCEIRO = 1;
+const STAUS_PERIODO_ABERTO_FECHAMENTO_FINANCEIRO = 0;
+
+const ID_GRUPO_FINANCEIRO_MES_FECHAMENTO = 69;
+const ID_GRUPO_FINANCEIRO_ANO_FECHAMENTO = 70;
+
+
+//EVENTO CALENDÁRIO
+
+const SEGUNDA = 1;
+const TERCA   = 2;
+const QUARTA  = 3;
+const QUINTA  = 4;
+const SEXTA   = 5;
+const SABADO  = 6;
+const DOMINGO = 7;
+
+const ROTULOS = [
+    SEGUNDA => 'Segunda',
+    TERCA   => 'Terça',
+    QUARTA  => 'Quarta',
+    QUINTA  => 'Quinta',
+    SEXTA   => 'Sexta',
+    SABADO  => 'Sábado',
+    DOMINGO => 'Domingo',
+];
+
+//---status evento
+const AGENDADO     = 1;
+const EM_ANDAMENTO = 2;
+const REALIZADO    = 3;
+const CANCELADO    = 4;
+
+//---status presença
+
+const COMPARECEU = 268;
+const NAO_COMPARECEU = 269;
+const AGUARDANDO_EVENTO = 290;
+
+//---cancelamento
+
+const SOMENTE_ESTE      = 1;
+const ESTE_E_SEGUINTES  = 2;
+
+const GRUPO_MOTIVO_CANCELAMENTO = 95;
+
+//---unidades frequencia e presença
+
+const DOMINIO_GRUPO_FREQUENCIA_EVENTO = 92;
+const DOMINIO_GRUPO_PRESENCA_EVENTO = 93;
+
+const FREQUENCIA_DIARIA = 265;
+const FREQUENCIA_SEMANAL = 266;
+const FREQUENCIA_MENSAL = 267;
+
+const LIMITE_OCORRENCIAS_EVENTO = 366; //dias
+const INTERVALO_MAXIMO_DIAS = 100; //dias
+
+//---presença
+
+const GRUPO_PRESENCA = 93;
+
+
+//---primeiro do tipo
+const DOMINIO_EVENTOS = 32;
+
+const EVENTO_TERAPEUTICO_E_PSICOLÓGICO = 84;
+const ROTINA_DIÁRIA_E_DESENVOLVIMENTO_PESSOAL = 85;
+const ATIVIDADES_FÍSICAS_E_BEM_ESTAR = 86;
+const EVENTOS_DE_CONVIVÊNCIA_E_REINTEGRAÇÃO = 87;
+const GESTÃO_DE_MEDICAMENTOS_E_ENFERMAGEM = 88;
+const SAÍDAS_E_DESLOCAMENTOS_EXTERNOS = 89;
+const ADMISSÃO_E_EVOLUÇÃO_CLÍNICA = 90;
+
+const DOMINIO_GRUPO_PAPEL_DESIGNADO = 94;
+
+
+//---códigos de retorno
+
+const SUCESSO                    = 1;
+const ERRO_TECNICO               = -1;
+const TITULO_INVALIDO            = -2;
+const TIPO_INVALIDO              = -3;
+const PERIODO_INVALIDO           = -4;
+const DIA_INTEIRO_INVALIDO       = -5;
+const LOCAL_INVALIDO             = -6;
+const PACIENTE_OBRIGATORIO       = -7;
+const PACIENTE_INVALIDO          = -8;
+const PESSOA_INVALIDA            = -9;
+const PAPEL_INVALIDO             = -10;
+const PARTICIPANTE_DUPLICADO     = -11;
+const FREQUENCIA_INVALIDA        = -12;
+const INTERVALO_INVALIDO         = -13;
+const DIA_SEMANA_INVALIDO        = -14;
+const DATA_FIM_SERIE_INVALIDA    = -15;
+const LIMITE_OCORRENCIAS_EXCEDIDO = -16;
+const SERIE_SEM_OCORRENCIAS      = -17;
+const EVENTO_NAO_ENCONTRADO = -18;
+
+const ESCOPO_INVALIDO               = -19;
+const EVENTO_JA_CANCELADO           = -20;
+const EVENTO_JA_REALIZADO           = -21;
+const MOTIVO_CANCELAMENTO_INVALIDO  = -22;
+
+const PRESENCA_INVALIDA       = -23;
+const EVENTO_NAO_INICIADO     = -24;
+const PACIENTE_NAO_PARTICIPA  = -25;
+
+const EVENTO_JA_INICIADO      = -26;
+const PERIODO_SOBREPOE_SERIE  = -27;
+
+const CONFLITO_HORARIO = -28;
+
+//---grupos de tipo de consult. segmenta grupos que precisam de ao menos um pacinete
+
+const DOMINIO_TIPOS_EVENTO = 32;
+
+const GRUPO_TERAPEUTICO_PSICOLOGICO = 84;
+const GRUPO_ROTINA_DESENVOLVIMENTO  = 85;
+const GRUPO_ATIVIDADE_FISICA        = 86;
+const GRUPO_CONVIVENCIA             = 87;
+const GRUPO_MEDICAMENTOS_ENFERMAGEM = 88;
+const GRUPO_SAIDAS_EXTERNAS         = 89;
+const GRUPO_ADMISSAO_EVOLUCAO       = 90;
+
+/* Grupos cujos tipos exigem ao menos um paciente.Comecei só com o 89, como você descreveu. 
+Ampliar é uma linha na lista. Os grupos 84, 88 e 90 são candidatos naturais, 
+porque terapia, medicação e evolução clínica são sobre um residente específico. 
+Já 85, 86 e 87 costumam ser atividades coletivas*/
+
+const GRUPOS_EXIGEM_PACIENTE = [GRUPO_SAIDAS_EXTERNAS];
+
+
+//PESSOA
+
+//PACIENTE
+const ITEM_PESSOA_TIPO_PACIENTE = 28; // id item ACOLHIDO/PACIENTE (a partira daqui, essas const seram mapeadas)
+const ITEM_PESSOA_TIPO_RESPONSAVEL = 82;
+const ITEM_PESSOA_TIPO_MEDICO = 106;
+
+const ITEM_STATUS_PACIENTE_INATIVO = 93;
+
+const GRUPO_STATUS_PACIENTE = 59;
+
+
+//USUARIO
+const CADASTRAR_USUARIO = "CadastrarUsuario";
+const ALTERAR_USUARIO = "AlterarUsuario";
+const ALTERAR_STATUS_USUARIO = "AlterarStatusUsuario";
+const ALTERAR_SENHA_USUARIO = "AlterarSenhaUsuario";
+
+const GRUPO_TIPO_USUARIO = 68;
+const ITEM_TIPO_USUARIO_ADM = 124;
+
+//const USUARIO_ADM = 1;
+/*const USUARIO_FUNCIONARIO = 2;
+const USUARIO_TRANSPORTE = 3;
+const USUARIO_DESTINO = 4;*/
+
+
+const ESTADO_TELA_NOVO = "Novo";
+const ESTADO_TELA_ALTERAR = "Alterar";
+
+const SECRET = "SisIrmaClorinda2026";
+//define('SECRET','SisGestaoResiduo2025');
+
+
+const SITUACAO_ATIVO = 1;
+const SITUACAO_INATIVO = 2;
+const SITUACAO_DESCARTADO = 0;
