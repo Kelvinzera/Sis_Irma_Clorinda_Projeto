@@ -89,7 +89,7 @@ class PessoaEndPoint extends ApiRequest
         $vo = new PessoaVO();
 
         // Popula o VO de Pessoa
-        $vo->setid($this->params['id_pessoa']);
+        $vo->setidPessoa($this->params['id_pessoa']);
 
         $vo->setNomePessoa($this->params['nome_pessoa']);
         $vo->setEmailPessoa($this->params['email_pessoa']);
@@ -119,7 +119,7 @@ class PessoaEndPoint extends ApiRequest
         // Instancia os dois objetos separados
         $vo = new PessoaVO();
 
-        $vo->setid($this->params['id_excluir_pessoa']);
+        $vo->setidPessoa($this->params['id_excluir_pessoa']);
 
         // Passa os dois VOs para a Controller separar o processo
         return $this->ctrl_user->ExcluirPessoaCTRL($vo);

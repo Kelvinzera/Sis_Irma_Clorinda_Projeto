@@ -1,4 +1,3 @@
-
 //#region FUNÇÕES API
 
 /*caminho alterado pois chamaremos API*/
@@ -53,8 +52,6 @@ function BASE_PATH_VIEW_ADM() {
   return "http://localhost/Sis_Irma_Clorinda_Projeto/Sis_Irma_Clorinda_ADM/src/View/adm/";
 }
 
-
-
 function BASE_URL_API_DOMINIO() {
   return "http://localhost/Sis_Irma_Clorinda_Projeto/Sis_Irma_Clorinda/src/Resource/api/dominio_api.php";
 }
@@ -93,6 +90,14 @@ function BASE_URL_API_PACIENTE() {
 
 function BASE_URL_API_USUARIO() {
   return "http://localhost/Sis_Irma_Clorinda_Projeto/Sis_Irma_Clorinda/src/Resource/api/usuario_api.php";
+}
+
+function BASE_URL_API_INTERNACAO() {
+  return "http://localhost/Sis_Irma_Clorinda_Projeto/Sis_Irma_Clorinda/src/Resource/api/internacao_api.php";
+}
+
+function BASE_URL_API_PRONTUARIO() {
+  return "http://localhost/Sis_Irma_Clorinda_Projeto/Sis_Irma_Clorinda/src/Resource/api/prontuario_api.php";
 }
 
 
@@ -491,6 +496,9 @@ function transformarEmInteiro(valor) {
   return String(valor).replace(/\D/g, "");
 }
 
+
+
+
 function mascaraDinheiro(input) {
   let valor = input.value;
 
@@ -693,6 +701,24 @@ function ValidarRangeDatas(dataEmissao, dataVencimento, divValidacao) {
   }
 }
 
+// datetime-local ("YYYY-MM-DDTHH:MM") → backend ("YYYY-MM-DD HH:MM:SS")
+function converterDataHoraParaBackend(valor) {
+  if (!valor) return '';
+  const s = String(valor).trim();
+  if (s.length === 16 && s[10] === 'T') return s.replace('T', ' ') + ':00';
+  if (s.length === 19 && s[10] === 'T') return s.replace('T', ' ');
+  return s; // já no formato do back
+}
+
+// backend ("YYYY-MM-DD HH:MM:SS") → datetime-local ("YYYY-MM-DDTHH:MM")
+function converterDataHoraParaInput(valor) {
+  if (!valor) return '';
+  const d = new Date(String(valor).replace(' ', 'T'));
+  if (isNaN(d.getTime())) return '';
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 // Controla a expansão da linha para exibir a sub-tabela (Grade de Aprazamentos)
 function toggleDetalhes(btn) {
   const row = btn.closest('tr');
@@ -766,6 +792,34 @@ function formatarCPF(cpf_cnpj) {
     return valor.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
   }
 }
+
+function formatarRG(value) {
+  // Remove tudo que não for número e limita a 9 dígitos
+  value = value.replace(/\D/g, '').slice(0, 9);
+
+  if (!value) return '';
+
+  // Se tiver só 1 dígito, retorna ele mesmo
+  if (value.length === 1) return value;
+
+  // Separa o dígito verificador (último dígito)
+  const digito = value.slice(-1);
+  const numeros = value.slice(0, -1);
+
+  // Formata a parte numérica (da esquerda para a direita)
+  let formatado = numeros;
+
+  if (numeros.length > 6) {
+    formatado = numeros.replace(/(\d{2})(\d{3})(\d{3})/, '$1.$2.$3');
+  } else if (numeros.length > 3) {
+    formatado = numeros.replace(/(\d{2})(\d{3})(\d{0,3})/, '$1.$2.$3');
+  } else if (numeros.length > 2) {
+    formatado = numeros.replace(/(\d{2})(\d{0,3})/, '$1.$2');
+  }
+
+  return `${formatado}-${digito}`;
+}
+
 
 
 // Função para formatar Telefone (Fixo ou Celular)
@@ -4435,6 +4489,730 @@ function RotuloStatusEvento(status) {
 
 function CorStatusEvento(status) {
   return STATUS_EVENTO_COR[Number(status)] || '#6c757d';
+}
+
+//#endregion
+
+
+
+
+
+//#region PRONTUÁRIO ELETRONICO / INTERNAÇÃO / TRIAGEM
+
+
+// =====================================================================
+// CONTROLE DE TELA: TRIAGEM DE ENTRADA  (prontuario_triagem_entrada.php)
+// Requer: fixos.js, funcoes.js (datas), mensagem.js, prontuario_triagem.js
+// =====================================================================
+
+// =====================================================================
+// VARIÁVEIS DE ESTADO DA TELA (Controle da Interface)
+// =====================================================================
+function TriagemEntrada_ConcluirAba(chave) {
+  if (chave === 'geral') {
+    CadastrarTriagem();
+    return;
+  }
+  TriagemEntrada_El('tri_aba_' + chave).classList.add('aba-concluida');
+  if (chave === 'medicamentos') TriagemEntrada_AbrirFinalizar();
+}
+
+
+const TriagemEntrada_ABAS = ['geral', 'substancias', 'condicoes', 'riscos', 'medicamentos'];
+const TriagemEntrada_ROTULOS = {
+  geral: 'Avaliação geral',
+  substancias: 'Uso de substâncias',
+  condicoes: 'Condições de saúde',
+  riscos: 'Riscos',
+  medicamentos: 'Medicamentos'
+};
+const TriagemEntrada_CLASSES_BADGE = {
+  secondary: 'bg-secondary', success: 'bg-success',
+  warning: 'bg-warning text-dark', danger: 'bg-danger',
+  info: 'bg-info text-dark', light: 'bg-light text-dark border'
+};
+const TriagemEntrada_CORES_ITEM = ['success', 'warning', 'danger'];
+
+
+
+// --- Utilidades locais (prefixadas para não colidir) ---
+function TriagemEntrada_El(id) {
+  return document.getElementById(id);
+}
+
+function TriagemEntrada_Modal(id) {
+  return $('#' + id);
+} // BS4 via jQuery
+
+function TriagemEntrada_Escapar(texto) {
+  const div = document.createElement('div');
+  div.textContent = texto == null ? '' : String(texto);
+  return div.innerHTML;
+}
+
+function TriagemEntrada_Badge(texto, cor) {
+  return '<span class="badge ' + (TriagemEntrada_CLASSES_BADGE[cor] || TriagemEntrada_CLASSES_BADGE.secondary) + '">' +
+    TriagemEntrada_Escapar(texto) + '</span>';
+}
+function TriagemEntrada_ObsHtml(obs) {
+  return obs ? '<div class="item-triagem__obs">' + TriagemEntrada_Escapar(obs) + '</div>' : '';
+}
+
+
+// --- Abas (CORRIGIDO: jQuery/BS4) ---
+
+
+function TriagemEntrada_AbaConcluida(chave) {
+  return TriagemEntrada_El('tri_aba_' + chave).classList.contains('aba-concluida');
+}
+
+function TriagemEntrada_TotalItens(chave) {
+  const el = TriagemEntrada_El('tri_contador_' + chave);
+  return el ? (parseInt(el.textContent, 10) || 0) : 0;
+}
+
+
+//--------controle de ABAS
+// Navegação de abas sem depender do Bootstrap .tab().
+// containerId = id do <ul> das abas. A ordem das abas é a ordem dos botões no HTML.
+// Cada botão precisa de id e data-target="#idDoPainel".
+
+function Abas_Botoes(containerId) {
+  const container = document.getElementById(containerId);
+  return container ? Array.from(container.querySelectorAll('.nav-link')) : [];
+}
+
+function Abas_Liberar(containerId) {
+  Abas_Botoes(containerId).forEach(b => b.classList.remove('disabled'));
+}
+
+function Abas_Mostrar(containerId, abaId) {
+  const botoes = Abas_Botoes(containerId);
+  const alvo = botoes.find(b => b.id === abaId);
+  if (!alvo || alvo.classList.contains('disabled')) return false;
+
+  botoes.forEach(b => {
+    const ativa = b === alvo;
+    b.classList.toggle('active', ativa);
+    b.setAttribute('aria-selected', ativa ? 'true' : 'false');
+
+    const painel = document.querySelector(b.dataset.target);
+    if (!painel) return;
+
+    if (ativa) {
+      painel.classList.add('active');
+      void painel.offsetWidth;          // reflow p/ manter o efeito fade
+      painel.classList.add('show');
+    } else {
+      painel.classList.remove('active', 'show');
+    }
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  return true;
+}
+
+function Abas_Proxima(containerId, abaIdAtual) {
+  const botoes = Abas_Botoes(containerId);
+  const proxima = botoes[botoes.findIndex(b => b.id === abaIdAtual) + 1];
+  return proxima ? Abas_Mostrar(containerId, proxima.id) : false;
+}
+
+function TriagemEntrada_MostrarAba(chave) {
+  Abas_Mostrar('tri_abas', 'tri_aba_' + chave);
+}
+
+function TriagemEntrada_LiberarAbas() {
+  Abas_Liberar('tri_abas');
+}
+
+function TriagemEntrada_AplicarEstadoAbas(statusAba) {
+  const mapaAbas = [
+    { status: 1, idBotao: "tri_aba_geral" },
+    { status: 2, idBotao: "tri_aba_substancias" },
+    { status: 3, idBotao: "tri_aba_condicoes" },
+    { status: 4, idBotao: "tri_aba_riscos" },
+    { status: 5, idBotao: "tri_aba_medicamentos" }
+  ];
+
+  if (statusAba >= 1 && typeof Abas_Liberar === "function") {
+    Abas_Liberar("tri_abas");
+  }
+
+  mapaAbas.forEach(item => {
+    const btn = document.getElementById(item.idBotao);
+    if (btn && statusAba >= item.status) {
+      btn.classList.add("aba-concluida");
+    }
+  });
+}
+
+function TriagemEntrada_IrParaProximaAba(statusAba) {
+  const proximaPorStatus = {
+    1: "substancias",
+    2: "condicoes",
+    3: "riscos",
+    4: "medicamentos",
+    5: "medicamentos"
+  };
+
+  const proximaChave = proximaPorStatus[statusAba];
+  if (proximaChave && typeof TriagemEntrada_MostrarAba === "function") {
+    TriagemEntrada_MostrarAba(proximaChave);
+  }
+}
+
+
+
+
+// --- Alerta do topo ---
+function TriagemEntrada_AvisarTopo(texto) {
+  TriagemEntrada_El('tri_alerta_texto').textContent = texto;
+  TriagemEntrada_El('tri_alerta').classList.remove('d-none');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+
+function TriagemEntrada_FecharAlerta() {
+  TriagemEntrada_El('tri_alerta').classList.add('d-none');
+}
+
+
+
+// --- Finalização ---
+function TriagemEntrada_DescreverAba(chave) {
+  if (chave === 'geral')
+    return TriagemEntrada_AbaConcluida('geral') ? 'Salva' : 'Pendente';
+
+  const total = TriagemEntrada_TotalItens(chave);
+  if (total === 0) return 'Nenhum registro';
+  return total + (total === 1 ? ' registro' : ' registros');
+}
+
+function TriagemEntrada_MontarResumoFinalizacao() {
+
+  TriagemEntrada_El('fin_resumo').innerHTML = TriagemEntrada_ABAS.map(function (chave) {
+
+    return '<li class="list-group-item d-flex justify-content-between align-items-center">' +
+      '<span>' + TriagemEntrada_Escapar(TriagemEntrada_ROTULOS[chave]) + '</span>' +
+      '<span class="text-muted">' + TriagemEntrada_Escapar(TriagemEntrada_DescreverAba(chave)) + '</span></li>';
+
+  }).join('');
+
+  const avisos = [];
+  const semRegistro = ['substancias', 'condicoes', 'riscos'].filter(c => TriagemEntrada_estado.itens[c].length === 0);
+  if (semRegistro.length)
+    avisos.push('Sem registros em: ' + semRegistro.map(c => TriagemEntrada_ROTULOS[c]).join(', ') + '.');
+
+  if (TriagemEntrada_El('tri_uso_medicamento').checked && TriagemEntrada_estado.itens.medicamentos.length === 0) {
+    avisos.push('O paciente está marcado como usuário de medicamentos, mas nenhum foi listado.');
+  }
+
+  const naoRevisadas = TriagemEntrada_ABAS.filter(c => !TriagemEntrada_estado.abasConcluidas.has(c));
+  if (naoRevisadas.length)
+    avisos.push('Abas ainda não revisadas: ' + naoRevisadas.map(c => TriagemEntrada_ROTULOS[c]).join(', ') + '.');
+
+  const caixa = TriagemEntrada_El('fin_avisos');
+  caixa.innerHTML = avisos.map(TriagemEntrada_Escapar).join('<br>');
+  caixa.classList.toggle('d-none', avisos.length === 0);
+}
+
+
+
+function TriagemEntrada_AbrirFinalizar() {
+  if (!TriagemEntrada_AbaConcluida('geral')) {
+    TriagemEntrada_MostrarAba('geral');
+    TriagemEntrada_AvisarTopo('Salve a avaliação geral (aba 1) antes de finalizar a triagem.');
+    return;
+  }
+  TriagemEntrada_FecharAlerta();
+  TriagemEntrada_MontarResumoFinalizacao();
+  TriagemEntrada_Modal('fin_modal').modal('show');
+}
+
+
+function TriagemEntrada_ConfirmarFinalizacao() {
+  TriagemEntrada_Modal('fin_modal').modal('hide');
+  TriagemEntrada_El('tri_banner_finalizada').classList.remove('d-none');
+  TriagemEntrada_El('tri_btn_finalizar').disabled = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+// --- Inicialização ---
+async function TriagemEntrada_Iniciar() {
+  const ficha_ok = await TriagemEntrada_CarregarFicha();
+
+  TriagemEntrada_CarregarProgressoEntrada();
+
+  if (!ficha_ok) return;
+
+  //const elDataHidden = document.getElementById("tri_data");
+  const elDataExibicao = document.getElementById("tri_data_exibicao");
+
+  //if (elDataHidden) elDataHidden.value = ObterDataHoraAtual();
+  if (elDataExibicao) elDataExibicao.textContent = ObterDataHoraAtual();
+
+
+
+  document.addEventListener('input', function (e) {
+    if (e.target.classList && e.target.classList.contains('obg')) e.target.classList.remove('is-invalid');
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target.classList && e.target.classList.contains('obg')) e.target.classList.remove('is-invalid');
+  });
+
+  // PROTEÇÃO CONTRA ERROS:
+  const tabelaMed = TriagemEntrada_El('pmed_tabela');
+  if (tabelaMed) {
+    tabelaMed.addEventListener('click', function (e) {
+      const linha = e.target.closest('tr');
+      if (linha) TriagemEntrada_SelecionarMedicamento(linha);
+    });
+  }
+
+  const modalMed = TriagemEntrada_El('pmed_modal');
+  if (modalMed) {
+    modalMed.addEventListener('hidden.bs.modal', function () {
+      if (!TriagemEntrada_estado.retornarParaModalMedicamento) return;
+      TriagemEntrada_estado.retornarParaModalMedicamento = false;
+      TriagemEntrada_Modal('med_modal').modal('show');
+    });
+  }
+}
+
+/**
+ * Helper reutilizável para exibir/ocultar a descrição do option selecionado
+ * Funciona tanto com select nativo quanto com Select2 (via jQuery)
+ */
+function VincularDescricaoSelect(idSelect, idContainerDescricao) {
+  const $select = $(`#${idSelect}`);
+  const $boxDesc = $(`#${idContainerDescricao}`);
+
+  const atualizarDescricao = () => {
+    const descricao = ($select.find(":selected").data("descricao") || "").trim();
+
+    if (descricao !== "") {
+      $boxDesc.find(".texto-desc").text(descricao);
+      $boxDesc.removeClass("d-none");
+    } else {
+      $boxDesc.find(".texto-desc").text("");
+      $boxDesc.addClass("d-none");
+    }
+  };
+
+  $select.off("change.descricao").on("change.descricao", atualizarDescricao);
+  atualizarDescricao();
+}
+
+// =====================================================================
+// CONTROLE DE TELA: ADMISSÃO  (prontuario_admissao.php)
+// =====================================================================
+
+function Admissao_AgoraLocal() {
+  const agora = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${agora.getFullYear()}-${p(agora.getMonth() + 1)}-${p(agora.getDate())}T${p(agora.getHours())}:${p(agora.getMinutes())}`;
+}
+
+
+
+function Admissao_ValidarObrigatorios(idContainer) {
+  let primeiroInvalido = null;
+  document.getElementById(idContainer).querySelectorAll('.obg').forEach(function (campo) {
+    const vazio = campo.value.trim() === '';
+    campo.classList.toggle('is-invalid', vazio);
+    if (vazio && !primeiroInvalido) primeiroInvalido = campo;
+  });
+  if (primeiroInvalido) {
+    primeiroInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    primeiroInvalido.focus();
+  }
+  return !primeiroInvalido;
+}
+
+
+function Admissao_PacienteJaInternado() {
+  const opcao = document.getElementById('paciente_internacao').selectedOptions[0];
+  return Boolean(opcao) && opcao.dataset.internado === '1';
+}
+
+function Admissao_AoSelecionarPaciente() {
+  const select = document.getElementById('paciente_internacao');
+  const opcao = select.selectedOptions[0];
+  const selecionado = Boolean(opcao) && opcao.value !== '';
+
+  document.getElementById('adm_resumo_paciente').classList.toggle('d-none', !selecionado);
+  document.getElementById('adm_alerta_internado').classList.toggle('d-none', !Admissao_PacienteJaInternado());
+
+  if (!selecionado) return;
+
+  const d = opcao.dataset;
+  document.getElementById('adm_resumo_nome').textContent = d.nome || opcao.textContent;
+  document.getElementById('adm_resumo_cpf').textContent = d.cpf ? formatarCPF(d.cpf) : '-';
+  document.getElementById('adm_resumo_rg').textContent = formatarRG(d.rg) || '-';
+  document.getElementById('adm_resumo_nascimento').textContent = formatarData(d.nascimento);
+  document.getElementById('adm_resumo_status').textContent = d.status || '-';
+
+  const obsContainer = document.getElementById('adm_resumo_obs_container');
+  if (d.obs && d.obs.trim() !== '') {
+    document.getElementById('adm_resumo_obs').textContent = d.obs;
+    obsContainer.style.display = 'block';
+  } else {
+    obsContainer.style.display = 'none';
+  }
+}
+
+function Admissao_AoSelecionarResponsavel() {
+  const select = document.getElementById('responsavel_internacao');
+  const opcao = select.selectedOptions[0];
+  const selecionado = Boolean(opcao) && opcao.value !== '';
+
+  document.getElementById('adm_resumo_responsavel').classList.toggle('d-none', !selecionado);
+
+  if (!selecionado) return;
+
+  const d = opcao.dataset;
+
+  document.getElementById('adm_res_resp_nome').textContent = d.nome || opcao.textContent;
+  document.getElementById('adm_res_resp_cpf').textContent = d.cpfCnpj ? formatarCPF(d.cpfCnpj) : '-';
+  document.getElementById('adm_res_resp_rg').textContent = formatarRG(d.rg) || '-';
+  document.getElementById('adm_res_resp_nascimento').textContent = formatarData(d.nascimento);
+  document.getElementById('adm_res_resp_telefone').textContent = d.telefone ? formatarTelefone(d.telefone) : '-';
+  document.getElementById('adm_res_resp_parentesco').textContent = d.parentesco && d.parentesco.trim() !== '' ? d.parentesco : 'Não informado';
+}
+
+
+function Admissao_Confirmar() {
+  if (!Admissao_ValidarObrigatorios('adm_formulario')) return;
+
+  if (Admissao_PacienteJaInternado()) {
+    document.getElementById('adm_alerta_internado').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // Apenas chama o Ajax. Ele mesmo faz a requisição, mensagem e redireciona.
+  CadastrarInternacao();
+}
+
+
+function Admissao_Iniciar() {
+  document.getElementById('adm_data_entrada').value = Admissao_AgoraLocal();
+  const form = document.getElementById('adm_formulario');
+
+  form.addEventListener('input', e => e.target.classList.remove('is-invalid'));
+  form.addEventListener('change', e => e.target.classList.remove('is-invalid'));
+}
+
+
+// =====================================================================
+// CONTROLE DE TELA: LISTA DE INTERNAÇÕES  (internacoes.php)
+// =====================================================================
+
+function TriagemEntrada_IdInternacao() {
+  return Number(document.getElementById("tri_id_internacao")?.value || 0);
+}
+
+
+function RenderizarTabelaInternacoes(lista) {
+  const tbody = document.getElementById("lst_tabela_internacoes");
+  if (!tbody) return;
+
+  if (!Array.isArray(lista) || lista.length === 0) {
+    tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                    Nenhuma internação encontrada.
+                </td>
+            </tr>`;
+    return;
+  }
+
+  let html = "";
+
+  lista.forEach((item) => {
+    const idInternacao = item.id_internacao;
+    const pacienteNome = item.paciente_nome ?? "";
+    const pacienteCpf = item.paciente_cpf ? ` <small class="text-muted d-block">CPF: ${item.paciente_cpf}</small>` : "";
+    const responsavelNome = item.responsavel_nome ?? "-";
+    const dataEntrada = item.data_entrada ?? "-";
+    const dias = item.dias_internacao ?? 0;
+    const statusId = Number(item.status_internacao);
+    const statusNome = item.status_nome ?? "-";
+
+    // Badge de status: 396 = Triagem não iniciada, 295 = Em Admissão, 293 = Internado, 294 = Em Alta
+    let badgeClass = "badge-secondary";
+
+    if (statusId === 396)
+      badgeClass = "badge-secondary";
+
+    else if (statusId === 295)
+      badgeClass = "badge-warning";
+
+    else if (statusId === 293)
+      badgeClass = "badge-primary";
+
+    else if (statusId === 294)
+      badgeClass = "badge-success";
+
+    // Ação principal: 396 inicia a triagem; 295 continua a triagem em andamento; demais abrem detalhes
+    let acoesHtml = "";
+    if (statusId === 396) {
+      acoesHtml += `
+                <a href="prontuario_triagem_entrada.php?id_internacao=${idInternacao}"
+                   class="btn btn-sm btn-warning"
+                   title="Iniciar Triagem">
+                    <i class="fas fa-notes-medical"></i> Iniciar triagem
+                </a>
+                <button type="button"
+                        class="btn btn-sm btn-danger"
+                        onclick="ExcluirInternacao(${idInternacao})"
+                        title="Excluir internação (triagem não iniciada)">
+                    <i class="fas fa-trash-alt"></i>
+                </button>`;
+    } else if (statusId === 295) {
+      acoesHtml += `
+                <a href="prontuario_triagem_entrada.php?id_internacao=${idInternacao}"
+                   class="btn btn-sm btn-warning"
+                   title="Continuar Triagem">
+                    <i class="fas fa-notes-medical"></i> Continuar triagem
+                </a>`;
+    } else {
+      acoesHtml += `
+                <button type="button"
+                        class="btn btn-sm btn-info"
+                        onclick="DetalharInternacao(${idInternacao})"
+                        title="Detalhes da Internação">
+                    <i class="fas fa-eye"></i>
+                </button>`;
+    }
+
+    html += `
+            <tr>
+                <td>#${idInternacao}</td>
+                <td><strong>${pacienteNome}</strong>${pacienteCpf}</td>
+                <td>${responsavelNome}</td>
+                <td>${dataEntrada}</td>
+                <td>${dias} ${dias === 1 ? "dia" : "dias"}</td>
+                <td><span class="badge ${badgeClass}">${statusNome}</span></td>
+                <td class="text-right">${acoesHtml}</td>
+            </tr>`;
+  });
+
+  tbody.innerHTML = html;
+}
+
+
+function Internacoes_Filtrar() {
+  const termoNome = (document.getElementById("lst_nome_filtro")?.value || "").trim().toLowerCase();
+  const statusFiltro = Number(document.getElementById("status_internacao")?.value || 0);
+
+  const filtrada = listaInternacoesCache.filter((item) => {
+    const nomeMatch = !termoNome || (item.paciente_nome || "").toLowerCase().includes(termoNome);
+    const statusMatch = statusFiltro === 0 || Number(item.status_internacao) === statusFiltro;
+    return nomeMatch && statusMatch;
+  });
+
+  RenderizarTabelaInternacoes(filtrada);
+}
+
+//------controle de linhas da aba "Uso Substancia"
+
+function AbrirModalSubstancia(btn) {
+  linhaSubstanciaAtiva = btn.closest(".linha-substancia");
+  $("#triagem_substancia").modal("show");
+}
+
+function AdicionarLinhaSubstancia() {
+  const container = document.getElementById("lista_linhas_substancias");
+  const primeiraLinha = container.querySelector(".linha-substancia");
+  const novaLinha = primeiraLinha.cloneNode(true);
+
+  // Limpa os valores da linha clonada
+  novaLinha.querySelector(".sub-id-valor").value = "";
+  novaLinha.querySelector(".sub-nome-display").value = "";
+  novaLinha.querySelector(".sub-via").value = "";
+  novaLinha.querySelector(".sub-frequencia").value = "";
+  novaLinha.querySelector(".sub-ultimo-uso").value = "";
+
+  // Remove classes de validação antigas, se houver
+  novaLinha.querySelectorAll(".is-invalid, .is-valid").forEach(el => {
+    el.classList.remove("is-invalid", "is-valid");
+  });
+
+  // Habilita o botão de remover na nova linha
+  const btnRemover = novaLinha.querySelector(".btn-remover-linha");
+  if (btnRemover) btnRemover.disabled = false;
+
+  // Limpa e esconde o box de descrição (via / frequência) na linha clonada
+  const boxDesc = novaLinha.querySelector(".box-desc-substancia");
+  const itemVia = novaLinha.querySelector(".item-desc-via");
+  const itemFreq = novaLinha.querySelector(".item-desc-freq");
+
+  if (itemVia) {
+    itemVia.querySelector(".titulo-desc-via").textContent = "";
+    itemVia.querySelector(".texto-desc-via").textContent = "";
+    itemVia.classList.add("d-none");
+  }
+  if (itemFreq) {
+    itemFreq.querySelector(".titulo-desc-freq").textContent = "";
+    itemFreq.querySelector(".texto-desc-freq").textContent = "";
+    itemFreq.classList.remove("mt-1");
+    itemFreq.classList.add("d-none");
+  }
+  if (boxDesc) {
+    boxDesc.classList.add("d-none");
+  }
+
+  container.appendChild(novaLinha);
+
+  novaLinha.querySelector(".sub-obs").value = "";
+  novaLinha.querySelector(".box-obs").style.display = "none";
+  const btnObs = novaLinha.querySelector(".btn-toggle-obs");
+  btnObs.classList.remove("btn-outline-info");
+  btnObs.classList.add("btn-outline-secondary");
+}
+
+function RemoverLinhaSubstancia(btn) {
+  const container = document.getElementById("lista_linhas_substancias");
+  if (container.querySelectorAll(".linha-substancia").length > 1) {
+    btn.closest(".linha-substancia").remove();
+  }
+}
+
+
+function VincularDescricaoLinhaSubstancia() {
+  const $container = $("#lista_linhas_substancias");
+
+  $container
+    .off("change.descSubstancia", ".sub-via, .sub-frequencia")
+    .on("change.descSubstancia", ".sub-via, .sub-frequencia", function () {
+      AtualizarDescricaoLinhaSubstancia(this.closest(".linha-substancia"));
+    });
+}
+
+function AtualizarDescricaoLinhaSubstancia(linhaEl) {
+  if (!linhaEl) return;
+
+  const selVia = linhaEl.querySelector(".sub-via");
+  const selFreq = linhaEl.querySelector(".sub-frequencia");
+
+  const optVia = selVia && selVia.selectedIndex > 0 ? selVia.options[selVia.selectedIndex] : null;
+  const optFreq = selFreq && selFreq.selectedIndex > 0 ? selFreq.options[selFreq.selectedIndex] : null;
+
+  const descVia = optVia ? (optVia.dataset.descricao || "").trim() : "";
+  const descFreq = optFreq ? (optFreq.dataset.descricao || "").trim() : "";
+
+  const boxGeral = linhaEl.querySelector(".box-desc-substancia");
+  const itemVia = linhaEl.querySelector(".item-desc-via");
+  const itemFreq = linhaEl.querySelector(".item-desc-freq");
+
+  if (!boxGeral || !itemVia || !itemFreq) return;
+
+  if (descVia) {
+    itemVia.querySelector(".titulo-desc-via").textContent = `Via (${optVia.text})`;
+    itemVia.querySelector(".texto-desc-via").textContent = descVia;
+    itemVia.classList.remove("d-none");
+  } else {
+    itemVia.classList.add("d-none");
+  }
+
+  if (descFreq) {
+    itemFreq.querySelector(".titulo-desc-freq").textContent = `Frequência (${optFreq.text})`;
+    itemFreq.querySelector(".texto-desc-freq").textContent = descFreq;
+    itemFreq.classList.remove("d-none");
+  } else {
+    itemFreq.classList.add("d-none");
+  }
+
+  // Adiciona um pequeno espaçamento se os dois estiverem visíveis ao mesmo tempo
+  itemFreq.classList.toggle("mt-1", Boolean(descVia && descFreq));
+
+  // Mostra ou esconde o box principal da linha
+  boxGeral.classList.toggle("d-none", !descVia && !descFreq);
+}
+
+
+function ToggleObsSubstancia(btn) {
+  const linha = btn.closest(".linha-substancia");
+  const boxObs = $(linha).find(".box-obs");
+  boxObs.slideToggle(180, function () {
+    if (boxObs.is(":visible")) {
+      boxObs.find(".sub-obs").focus();
+    }
+  });
+}
+
+function AtualizarStatusObs(textarea) {
+  const linha = textarea.closest(".linha-substancia");
+  const btnObs = linha.querySelector(".btn-toggle-obs");
+  const temTexto = textarea.value.trim().length > 0;
+
+  btnObs.classList.toggle("btn-info", temTexto);
+  btnObs.classList.toggle("text-white", temTexto);
+  btnObs.classList.toggle("btn-light", !temTexto);
+}
+
+
+//-----cadastro substância
+
+function ObterSubstanciasDasLinhas() {
+  const listaSubstancias = [];
+
+  document.querySelectorAll("#lista_linhas_substancias .linha-substancia").forEach((linha) => {
+    listaSubstancias.push({
+      id_triagem_substancia: transformarEmInteiro(linha.dataset.idSalvo || 0),
+      substancia_id_triagem_substancia: transformarEmInteiro(linha.querySelector(".sub-id-valor")?.value || 0),
+      via_administracao_id_triagem_substancia: transformarEmInteiro(linha.querySelector(".sub-via")?.value || 0),
+      frequencia_id_triagem_substancia: transformarEmInteiro(linha.querySelector(".sub-frequencia")?.value || 0),
+      ultimo_uso_triagem_substancia: (linha.querySelector(".sub-ultimo-uso")?.value || "").trim(),
+      obs_triagem_substancia: (linha.querySelector(".sub-obs")?.value || "").trim()
+    });
+  });
+
+  return listaSubstancias;
+}
+
+/*
+function TemSubstanciaDuplicada(listaSubstancias) {
+  const vistos = new Set();
+
+  for (const item of listaSubstancias) {
+    const idSub = item.substancia_id_triagem_substancia;
+    if (!idSub) continue;
+
+    if (vistos.has(idSub)) return true;
+    vistos.add(idSub);
+  }
+
+  return false;
+}
+*/
+
+// Retorna true se houver duplicadas e destaca as linhas repetidas
+function MarcarSubstanciasDuplicadas() {
+  const linhas = document.querySelectorAll("#lista_linhas_substancias .linha-substancia");
+  const contagem = new Map();
+
+  linhas.forEach((linha) => {
+    linha.classList.remove("border-danger");
+    const idSub = transformarEmInteiro(linha.querySelector(".sub-id-valor")?.value || 0);
+    if (!idSub) return;
+    contagem.set(idSub, (contagem.get(idSub) || 0) + 1);
+  });
+
+  let temDuplicada = false;
+  linhas.forEach((linha) => {
+    const idSub = transformarEmInteiro(linha.querySelector(".sub-id-valor")?.value || 0);
+    if (idSub && contagem.get(idSub) > 1) {
+      linha.classList.add("border-danger");
+      temDuplicada = true;
+    }
+  });
+
+  return temDuplicada;
 }
 
 //#endregion

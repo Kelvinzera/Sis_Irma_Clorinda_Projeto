@@ -130,7 +130,7 @@ class PacienteEndpoint extends ApiRequest
     {
         $vo = new PessoaVO();
 
-        $vo->setTipoPessoaIdPessoa($this->params['pessoa_responsavel_id_paciente']);
+        $vo->setTipoPessoaIdPessoa(ITEM_PESSOA_TIPO_RESPONSAVEL);
 
         return $this->ctrl_user->DetalharPacienteNaoCadastradoCTRL($vo);
     }

@@ -27,21 +27,7 @@ include_once(dirname(__DIR__, 3) . '/vendor/autoload.php');
     include_once PATH . 'Template/_includes/_menu.php';
     ?>
 
-    <div class="content-wrapper">
-
-      <section class="content-header">
-        <div class="container-fluid">
-          <div class="row mb-2">
-            <div class="col-sm-6">
-              <h1>Painel Geral</h1>
-            </div>
-          </div>
-        </div><!-- /.container-fluid -->
-      </section>
-      <!-- Main content -->
-   
-      <!-- /.content -->
-    </div>
+ conteudo e forms
 
     <footer>
       <?php include_once PATH . 'template/_includes/_footer.php' ?>

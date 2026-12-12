@@ -1,8 +1,5 @@
-//poderia se chamar fixos.js, mais genérico e já possui um arquivo no projeto
 
-//#region ENDPOINTS
 
-//DOMINIO_GRUPO_ITEM
 const API_CADASTRAR_DOMINIO = "CadastrarDominioAPI";
 const API_CARREGAR_DOMINIO = "ConsultarDominioAPI";
 const API_ALTERAR_DOMINIO = "AlterarDominioAPI";
@@ -585,6 +582,141 @@ const COR_MSG_ERRO = -1;
 const COR_MSG_INFORMACAO = 2;
 const COR_MSG_ATENCAO = 0;
 const NAO_AUTORIZADO = -1000;
+
+//#endregion
+
+
+//region INTERNAÇÃO E TRIAGEM
+
+//PROTUARIO ELETRONICO
+// =====================================================================
+// ENDPOINTS: TRIAGEM
+// =====================================================================
+const API_CADASTRAR_TRIAGEM = 'CadastrarTriagemAPI';
+const API_ATUALIZAR_TRIAGEM = 'AtualizarTriagemAPI';
+const API_DETALHAR_TRIAGEM = 'DetalharTriagemAPI';
+const API_LISTAR_TRIAGEM_INTERNACAO = 'ListarTriagensInternacaoAPI';
+
+const API_CADASTRAR_TRIAGEM_SUBSTANCIA = 'CadastrarTriagemSubstanciaAPI';
+const API_ATUALIZAR_TRIAGEM_SUBSTANCIA = 'AtualizarTriagemSubstanciaAPI';
+const API_EXCLUIR_TRIAGEM_SUBSTANCIA = 'ExcluirTriagemSubstanciaAPI';
+const API_LISTAR_TRIAGEM_SUBSTANCIA = 'ListarTriagemSubstanciaAPI';
+
+const API_CADASTRAR_TRIAGEM_CONDICAO_SAUDE = 'CadastrarTriagemCondicaoSaudeAPI';
+const API_ATUALIZAR_TRIAGEM_CONDICAO_SAUDE = 'AtualizarTriagemCondicaoSaudeAPI';
+const API_EXCLUIR_TRIAGEM_CONDICAO_SAUDE = 'ExcluirTriagemCondicaoSaudeAPI';
+const API_LISTAR_TRIAGEM_CONDICAO_SAUDE = 'ListarTriagemCondicaoSaudeAPI'; // ← corrigi o typo da versão antiga
+
+const API_CADASTRAR_TRIAGEM_RISCO = 'CadastrarTriagemRiscoAPI';
+const API_ATUALIZAR_TRIAGEM_RISCO = 'AtualizarTriagemRiscoAPI';
+const API_EXCLUIR_TRIAGEM_RISCO = 'ExcluirTriagemRiscoAPI';
+const API_LISTAR_TRIAGEM_RISCO = 'ListarTriagemRiscoAPI';
+
+const API_CADASTRAR_TRIAGEM_MEDICAMENTO = 'CadastrarTriagemMedicamentoAPI';
+const API_ATUALIZAR_TRIAGEM_MEDICAMENTO = 'AtualizarTriagemMedicamentoAPI';
+const API_EXCLUIR_TRIAGEM_MEDICAMENTO = 'ExcluirTriagemMedicamentoAPI';
+const API_LISTAR_TRIAGEM_MEDICAMENTO = 'ListarTriagemMedicamentoAPI';
+
+const API_BUSCAR_TRIAGEM_ENTRADA_INTERNACAO = 'BuscarTriagemEntradaInternacaoAPI';
+
+
+const API_DETALHAR_NIVEL_CONSCIENCIA_TRIAGEM = 'DetalharNivelConscienciaTriagemAPI';
+const API_DETALHAR_CONDICAO_FISICA_TRIAGEM = 'DetalharCondicaoFisicaTriagemAPI';
+const API_DETALHAR_CONDICAO_PSICOLOGICA_TRIAGEM = 'DetalharCondicaoPsicologicaTriagemAPI';
+const API_DETALHAR_COMPORTAMENTO_TRIAGEM = 'DetalharComportamentoTriagemAPI';
+const API_DETALHAR_ESTADO_EMOCIONAL_TRIAGEM = 'DetalharEstadoEmocionalTriagemAPI';
+const API_DETALHAR_ALIMENTACAO_TRIAGEM = 'DetalharAlimentacaoTriagemAPI';
+const API_DETALHAR_SONO_TRIAGEM = 'DetalharSonoTriagemAPI';
+const API_DETALHAR_ESTADO_GERAL_TRIAGEM = 'DetalharEstadoGeralTriagemAPI';
+
+
+// =====================================================================
+// ENDPOINTS: INTERNAÇÃO
+// =====================================================================
+const API_CADASTRAR_INTERNACAO = 'CadastrarInternacaoAPI';
+const API_ATUALIZAR_INTERNACAO = 'AtualizarInternacaoAPI';
+const API_DETALHAR_INTERNACAO = 'DetalharInternacaoAPI';
+const API_LISTAR_INTERNACAO = 'ListarInternacoesAPI';
+const API_CANCELAR_INTERNACAO = 'CancelarInternacaoAPI';
+
+const API_DATALHAR_STATUS_INTERNACAO = 'DetalharStatusInternacaoAPI';
+const API_DATALHAR_PACIENTE_INTERNACAO = 'DetalharPacienteInternacaoAPI';
+const API_DATALHAR_MODALIDADE_INTERNACAO = 'DetalharModalidadeInternacaoAPI';
+const API_DATALHAR_MOTIVO_ENTRADA_GATILHO_INTERNACAO = 'DetalharMotivoEntradaGatilhoInternacaoAPI';
+const API_DATALHAR_ORIGEM_ENCAMINHAMENTO_INTERNACAO = 'DetalharOrigemEncaminhamentoInternacaoAPI';
+
+const API_DATALHAR_GRUPO_SUBSTANCIA = 'DetalharGrupoSubstanciaAPI';
+
+const API_DATALHAR_VIA_ADM_SUBSTANCIA = 'DetalharViaAdmSubstanciaAPI';
+const API_DATALHAR_FREQUENCIA_USO_SUBSTANCIA = 'DetalharFrequenciaUsoSubstanciaAPI';
+
+// =====================================================================
+// CÓDIGOS DE RETORNO DO BACK (espelham as constantes do PHP)
+// =====================================================================
+// TRIAGEM
+const TRIAGEM_TIPO_JA_EXISTE = -2;
+const TRIAGEM_COM_MEDICAMENTO = -3;
+const TRIAGEM_SEM_USO_MEDICAMENTO = -4;
+const TRIAGEM_NAO_ENCONTRADA = -5;
+const TRIAGEM_DADOS_INVALIDOS = -6;
+
+// INTERNAÇÃO
+const PACIENTE_JA_INTERNADO = -7;
+const INTERNACAO_NAO_ENCONTRADA = -8;
+const INTERNACAO_DADOS_INVALIDOS = -9;
+const INTERNACAO_PACIENTE_INEXISTENTE = -10;
+const INTERNACAO_JA_FINALIZADA = -11;
+const INTERNACAO_SEM_TRIAGEM_ENTRADA = -12;
+const INTERNACAO_JA_EM_ANDAMENTO = -13;
+
+const TRIAGEM_PA_INCOMPLETA = -14;
+
+const TRIAGEM_SUBSTANCIA_JA_EXISTE = -15;
+
+
+// LIMITES
+const DOSAGEM_TAMANHO_MAXIMO = 45;
+
+// =====================================================================
+// IDs DE DOMÍNIO (tabela tb_dominio_item)
+// =====================================================================
+// TRIAGEM
+const ITEM_TRIAGEM_TIPO_ENTRADA = 291;
+const ITEM_TRIAGEM_TIPO_SAIDA = 292;
+// TODO: TRIAGEM_TIPO_DIARIA ainda não veio. Precisa dela para a tela triagem_diaria.php.
+// Chutar um valor quebra o filtro da ListarTriagensInternacao. Me passa o ID real.
+
+const GRUPO_CONDICAO_FISICA_TRIAGEM = 102;
+const GRUPO_NIVEL_CONSCIENCIA_TRIAGEM = 103;
+const GRUPO_CONDICAO_PSICOLOGICA_TRIAGEM = 104;
+const GRUPO_COMPORTAMENTO_TRIAGEM = 105;
+const GRUPO_ESTADO_EMOCIONAL_TRIAGEM = 106;
+const GRUPO_ALIMENTACAO_TRIAGEM = 107;
+const GRUPO_SONO_TRIAGEM = 108;
+const GRUPO_ESTADO_GERAL_TRIAGEM = 109;
+
+
+
+// INTERNAÇÃO
+const INTERNACAO_STATUS_EM_ADMISSAO = 295;
+const INTERNACAO_STATUS_ATIVO = 293;  // "Internado"
+const INTERNACAO_STATUS_ALTA = 294;
+const INTERNACAO_STATUS_CANCELADA = 297;
+
+const INTERNACAO_STATUS_TRIAGEM_NAO_INICIADA = 396;
+
+//---const especifica de status da traigem de entrada
+
+const ABA_STATUS_AVALIACAO_GERAL_CONCLUIDO = 1;
+const ABA_STATUS_USO_SUBSTANCIA_CONCLUIDO = 2;
+const ABA_STATUS_CONDICAO_SAUDE_CONCLUIDO = 3;
+const ABA_STATUS_RISCO_CONCLUIDO = 4;
+const ABA_STATUS_MEDICAMENTO_E_TRIAGEM_ENTRADA_CONCLUIDO = 5;
+
+//PACIENTE
+const GRUPO_STATUS_PACIENTE = 59;
+const ITEM_APTO_PARA_INTERNACAO = 92;
+
 
 //#endregion
 

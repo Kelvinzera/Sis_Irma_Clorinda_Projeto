@@ -4124,4 +4124,49 @@ Data do erro: 09-11-2026
 Hora erro: 15-39
 Código logado: 
 Função do erro: 
-Erro técnico: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id_dominio_grupo' in 'field list'
+Erro técnico: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id_dominio_grupo' in 'field list'..........................................
+Data do erro: 02-12-2026
+Hora erro: 10-35
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'tpc.data_entrada_paciente' in 'field list'..........................................
+Data do erro: 02-12-2026
+Hora erro: 10-40
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'tpc.pessoa_responsavel_id_paciente' in 'on clause'..........................................
+Data do erro: 02-12-2026
+Hora erro: 10-40
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'pessoa_responsavel.nome_pessoa' in 'field list'..........................................
+Data do erro: 03-12-2026
+Hora erro: 14-47
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[HY093]: Invalid parameter number: number of bound variables does not match number of tokens..........................................
+Data do erro: 04-12-2026
+Hora erro: 13-18
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[HY093]: Invalid parameter number: number of bound variables does not match number of tokens..........................................
+Data do erro: 09-12-2026
+Hora erro: 19-53
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'dominio_id_dominio_item' in 'where clause'..........................................
+Data do erro: 09-12-2026
+Hora erro: 19-59
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'i.nome_dominio_item' in 'field list'..........................................
+Data do erro: 09-12-2026
+Hora erro: 20-00
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'i.nome_dominio_item' in 'order clause'..........................................
+Data do erro: 10-12-2026
+Hora erro: 16-43
+Código logado: 
+Função do erro: 
+Erro técnico: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '0' for key 'PRIMARY'

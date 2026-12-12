@@ -1453,3 +1453,473 @@ table.pf-table>tbody>tr>td {
     font-weight: bold;
     box-shadow: inset 0 0 0 1px #6c757d;
 }
+
+
+/* Container principal da legenda */
+.evento-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    /* Aumentei o espaço entre os dois blocos */
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+/* Cada bloco (Título + Chips) */
+.evento-legenda-bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* O títulozinho em cima */
+.evento-legenda-titulo {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+/* O grupo de chips em si */
+.evento-legenda-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+
+/* ---- Painel de filtros (legenda) ---- */
+.evento-filtros-bloco {
+    background: #f8f9fa;
+    border: 1px solid #e3e6ea;
+    border-left: 4px solid #17a2b8;
+    border-radius: .35rem;
+    padding: .75rem 1rem .4rem;
+    height: 100%;
+}
+
+.evento-filtros-bloco.status {
+    border-left-color: #6c757d;
+}
+
+.evento-filtros-titulo {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #6c757d;
+    margin-bottom: .6rem;
+}
+
+/* ---- Chips ---- */
+.evento-legenda-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 50rem;
+    padding: .25rem .75rem;
+    margin: 0 .4rem .4rem 0;
+    font-size: .85rem;
+    color: #343a40;
+    user-select: none;
+    transition: all .2s ease;
+}
+
+.evento-legenda-chip:hover {
+    border-color: #adb5bd;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+    transform: translateY(-1px);
+}
+
+/* Chip selecionado */
+.evento-legenda-chip.ativo {
+    background: #e9ecef;
+    border-color: #6c757d;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px #6c757d;
+}
+
+.evento-legenda-dot {
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    border-radius: 50%;
+}
+
+
+
+
+/*INTERNAÇÃO E TRIAGENS*/
+
+/* custom.css */
+body {
+    background-color: #f4f6f9;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card-custom {
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+    margin-top: 20px;
+    background: #fff;
+}
+
+.card-header-custom {
+    background-color: #0d6efd;
+    color: white;
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: bold;
+    padding: 15px;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #495057;
+    font-size: 0.85rem;
+    margin-bottom: 0.2rem;
+}
+
+.section-title {
+    font-size: 1.1rem;
+    color: #0d6efd;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+    margin-top: 10px;
+}
+
+.nav-tabs .nav-link {
+    color: #495057;
+    font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+    color: #0d6efd;
+    font-weight: bold;
+    border-bottom: 3px solid #0d6efd;
+}
+
+.row-dynamic {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+    margin-bottom: 10px;
+    align-items: flex-end;
+}
+
+.prontuario-header {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+    border-left: 5px solid #0d6efd;
+}
+
+
+
+/**/
+/* Prontuário eletrônico - estilos compartilhados.
+   Tudo escopado em .pront (página e modais) para não conflitar com o AdminLTE. */
+
+.pront {
+    --pront-azul: #0d6efd;
+    --pront-linha: #e9ecef;
+    --pront-fundo-item: #f8f9fa;
+    --pront-suave: #6c757d;
+}
+
+/* Cards */
+.pront .card-pront {
+    background: #fff;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, .05);
+}
+
+.pront .card-pront__cabecalho {
+    background: var(--pront-azul);
+    color: #fff;
+    border-radius: 10px 10px 0 0;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+}
+
+.pront .card-pront__corpo {
+    padding: 1.5rem;
+}
+
+.pront .card-pront__rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-top: 1px solid var(--pront-linha);
+    padding: 1rem 1.5rem;
+}
+
+/* Seções e campos */
+.pront .secao-titulo {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--pront-azul);
+    border-bottom: 2px solid var(--pront-linha);
+    padding-bottom: .35rem;
+    margin: 1.75rem 0 1rem;
+}
+
+.pront .secao-titulo:first-child {
+    margin-top: 0;
+}
+
+.pront .form-label {
+    font-weight: 500;
+    font-size: .88rem;
+    color: #495057;
+    margin-bottom: .25rem;
+}
+
+.pront .form-text {
+    color: var(--pront-suave);
+}
+
+/* Ficha do paciente (cabeçalho da triagem) */
+.pront .ficha-paciente {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem 2rem;
+    padding: 1rem 1.5rem;
+}
+
+.pront .ficha-paciente__rotulo {
+    display: block;
+    font-size: .78rem;
+    color: var(--pront-suave);
+}
+
+.pront .ficha-paciente__valor {
+    font-weight: 600;
+}
+
+/* Abas */
+.pront .abas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-bottom: 1px solid var(--pront-linha);
+}
+
+.pront .abas .nav-link {
+    white-space: nowrap;
+    color: #495057;
+    font-weight: 500;
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+}
+
+.pront .abas .nav-link.active {
+    color: var(--pront-azul);
+    font-weight: 700;
+    border-bottom-color: var(--pront-azul);
+}
+
+.pront .abas .nav-link:disabled {
+    color: #adb5bd;
+}
+
+.pront .aba-check {
+    display: none;
+    margin-left: .4rem;
+    color: #198754;
+}
+
+.pront .aba-concluida .aba-check {
+    display: inline-block;
+}
+
+.pront .painel-aba {
+    background: #fff;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, .05);
+    padding: 1.5rem;
+}
+
+.pront .painel-aba__topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.pront .painel-aba__titulo {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--pront-azul);
+    margin: 0;
+}
+
+.pront .painel-aba__descricao {
+    margin: .15rem 0 0;
+    font-size: .88rem;
+    color: var(--pront-suave);
+}
+
+.pront .painel-aba__rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-top: 1px solid var(--pront-linha);
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+}
+
+/* Itens das listas 1:N (substâncias, condições, riscos, medicamentos) */
+.pront .item-triagem {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    background: var(--pront-fundo-item);
+    border: 1px solid var(--pront-linha);
+    border-left: 4px solid var(--pront-azul);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    margin-bottom: .6rem;
+}
+
+.pront .item-triagem--success {
+    border-left-color: #198754;
+}
+
+.pront .item-triagem--warning {
+    border-left-color: #ffc107;
+}
+
+.pront .item-triagem--danger {
+    border-left-color: #dc3545;
+}
+
+.pront .item-triagem__titulo {
+    font-weight: 600;
+}
+
+.pront .item-triagem__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-top: .35rem;
+}
+
+.pront .item-triagem__obs {
+    margin-top: .4rem;
+    font-size: .85rem;
+    color: var(--pront-suave);
+    white-space: pre-line;
+}
+
+.pront .item-triagem__acoes {
+    display: flex;
+    gap: .35rem;
+    flex-shrink: 0;
+}
+
+.pront .estado-vazio {
+    text-align: center;
+    color: var(--pront-suave);
+    padding: 2rem 1rem;
+    border: 2px dashed var(--pront-linha);
+    border-radius: 8px;
+}
+
+/* Busca de medicamento */
+.pront .tabela-selecionavel tbody tr {
+    cursor: pointer;
+}
+
+.pront .tabela-selecionavel tbody tr:hover {
+    background: #e7f1ff;
+}
+
+@media (max-width: 575.98px) {
+
+    .pront .card-pront__corpo,
+    .pront .painel-aba {
+        padding: 1rem;
+    }
+
+    .pront .item-triagem {
+        flex-direction: column;
+    }
+}
+
+
+
+/*ABAS DO PRONTUÁRIO - LINHA DA ABA "USO SUBSTANCIA"*/
+
+.linha-substancia .form-control-sm,
+.linha-substancia .input-group-sm>.form-control,
+.linha-substancia .input-group-sm>.input-group-append>.btn {
+    height: 31px;
+    line-height: 1.2;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+}
+
+/* Mantém display: block e ajusta apenas os elementos internos do campo de data */
+.linha-substancia input[type="date"].form-control-sm {
+    display: block;
+    line-height: 1.2;
+}
+
+.linha-substancia input[type="date"].form-control-sm::-webkit-datetime-edit {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    line-height: 1.2;
+}
+
+.linha-substancia input[type="date"].form-control-sm::-webkit-calendar-picker-indicator {
+    margin-left: auto;
+    padding: 0;
+    cursor: pointer;
+}
+
+/*-----css para quebrar a linha da modal qe seleciona a droga*/
+#tabela_modal_substancias {
+    width: 100%;
+}
+
+/* 1ª coluna: Substância — não quebra palavra nem fatia letra */
+#tabela_modal_substancias th:nth-child(1),
+#tabela_modal_substancias td:nth-child(1) {
+    white-space: nowrap;
+    vertical-align: top;
+}
+
+/* 2ª coluna: Grupo — mantém o badge firme em linha */
+#tabela_modal_substancias th:nth-child(2),
+#tabela_modal_substancias td:nth-child(2) {
+    white-space: nowrap;
+    vertical-align: top;
+}
+
+/* 3ª coluna: Descrição — única que quebra linha normalmente */
+#tabela_modal_substancias th:nth-child(3),
+#tabela_modal_substancias td:nth-child(3) {
+    white-space: normal;
+    word-break: normal;
+    vertical-align: top;
+}

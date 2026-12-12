@@ -2006,3 +2006,101 @@ function ModalAlterarUsuario(id, nome, email, cpf_cnpj, telefone, tipo_usuario, 
 }
 
 
+//-------MODAIS PRONTUÁRIO / TRIAGEM / INTERNAÇÃO
+
+function PreencherFiltroGrupoSubstancia(registros) {
+  const $sel = $("#filtro_sub_grupo");
+  if (!$sel.length) return;
+
+  const valorAtual = $sel.val();
+  const gruposVistos = {};
+
+  $sel.empty().append('<option value="">Todos</option>');
+
+  (registros || []).forEach(item => {
+    const idGrupo = item.id_dominio_grupo;
+    const nomeGrupo = item.nome_dominio_grupo;
+
+    if (idGrupo && nomeGrupo && !gruposVistos[idGrupo]) {
+      gruposVistos[idGrupo] = true;
+      $sel.append($("<option>").val(String(idGrupo)).text(nomeGrupo));
+    }
+  });
+
+  $sel.val(valorAtual);
+}
+
+function FiltrarTabelaSubstanciasTriagem() {
+  const termo = NormalizarTexto((document.getElementById("filtro_sub_texto")?.value || "").trim());
+  const grupoId = (document.getElementById("filtro_sub_grupo")?.value || "").trim();
+
+  const filtrada = cacheSubstanciasTriagem.filter(item => {
+    const bateGrupo = !grupoId || String(item.id_dominio_grupo ?? "") === grupoId;
+    const nomeItem = item.valor_dominio_item || item.nome_dominio_item || "";
+    const textoAlvo = NormalizarTexto(
+      `${nomeItem} ${item.nome_dominio_grupo || ""} ${item.descricao_dominio_item || ""}`
+    );
+    const bateTexto = !termo || textoAlvo.includes(termo);
+    return bateGrupo && bateTexto;
+  });
+
+  RenderizarTabelaSubstanciasTriagem(filtrada);
+}
+
+function RenderizarTabelaSubstanciasTriagem(lista) {
+  const tbody = document.getElementById("tbody_modal_substancias");
+  if (!tbody) return;
+
+  if (!lista || lista.length === 0) {
+    tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="text-center text-muted py-3" style="white-space: normal; word-break: break-word;">
+                    Nenhuma substância encontrada.
+                </td>
+            </tr>
+        `;
+    return;
+  }
+
+  tbody.innerHTML = lista.map(item => {
+    const idItem = item.id_dominio_item ?? "";
+    const nomeItem = item.valor_dominio_item || item.nome_dominio_item || "";
+    const descItem = item.descricao_dominio_item || "";
+    const idGrupo = item.id_dominio_grupo ?? "";
+    const nomeGrupo = item.nome_dominio_grupo || "—";
+
+    return `
+    <tr style="cursor: pointer;" onclick="SelecionarSubstanciaTriagem(this)"
+        data-id="${EscapeHtml(String(idItem))}"
+        data-nome="${EscapeHtml(nomeItem)}"
+        data-grupo-id="${EscapeHtml(String(idGrupo))}"
+        data-grupo-nome="${EscapeHtml(nomeGrupo)}">
+        <td class="font-weight-bold">${EscapeHtml(nomeItem)}</td>
+        <td><span class="badge badge-light border">${EscapeHtml(nomeGrupo)}</span></td>
+        <td class="small text-muted" style="white-space: normal; word-break: normal;">${EscapeHtml(descItem || "—")}</td>
+    </tr>
+`;
+  }).join("");
+}
+
+function SelecionarSubstanciaTriagem(tr) {
+  if (!linhaSubstanciaAtiva) return;
+
+  const idSub = tr.getAttribute("data-id") || "";
+  const nomeSub = tr.getAttribute("data-nome") || "";
+
+  const inputId = linhaSubstanciaAtiva.querySelector(".sub-id-valor");
+  const inputNome = linhaSubstanciaAtiva.querySelector(".sub-nome-display");
+
+  if (inputId) {
+    inputId.value = idSub;
+    inputId.classList.remove("is-invalid");
+  }
+
+  if (inputNome) {
+    inputNome.value = nomeSub;
+    inputNome.classList.remove("is-invalid");
+  }
+
+  $("#triagem_substancia").modal("hide");
+}

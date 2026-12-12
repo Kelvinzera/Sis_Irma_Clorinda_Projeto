@@ -52,12 +52,30 @@ include_once(dirname(__DIR__, 3) . '/vendor/autoload.php');
 
                         <div class="card-body">
 
-                            <div class="evento-legenda mb-3">
-                                <div class="evento-legenda-grupo" id="legenda_tipos"></div>
-                                <div class="evento-legenda-grupo" id="legenda_status"></div>
+                            <!-- Legenda dos Filtros -->
+                            <div class="d-flex flex-wrap align-items-start mb-3 pb-3 border-bottom">
+
+                                <!-- Bloco Esquerdo: Categorias -->
+                                <div class="pr-4 border-right mb-2">
+                                    <span class="text-muted font-weight-bold small d-block mb-2 text-uppercase">
+                                        <i class="fas fa-tags mr-1"></i> Categorias
+                                    </span>
+                                    <div class="d-flex flex-wrap" id="legenda_tipos"></div>
+                                </div>
+
+                                <!-- Bloco Direito: Status -->
+                                <div class="pl-4 mb-2">
+                                    <span class="text-muted font-weight-bold small d-block mb-2 text-uppercase">
+                                        <i class="fas fa-info-circle mr-1"></i> Status
+                                    </span>
+                                    <div class="d-flex flex-wrap" id="legenda_status"></div>
+                                </div>
+
                             </div>
 
-                            <div id="calendario"></div>
+                            <div id="calendario">
+                                
+                            </div>
 
                         </div>
                     </div>

@@ -453,7 +453,6 @@ async function DetalharPessoaResponsavelPaciente() {
     const dadosEnviar = {
         endpoint: API_DETALHAR_PESSOA_RESPONSAVEL_PACIENTE,
 
-        pessoa_responsavel_id_paciente: ITEM_PESSOA_TIPO_RESPONSAVEL,
     }
 
     try {

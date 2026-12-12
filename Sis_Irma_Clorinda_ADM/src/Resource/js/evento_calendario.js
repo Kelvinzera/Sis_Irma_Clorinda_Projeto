@@ -1,4 +1,10 @@
+// ---- evento_calendario.js --------------------------------------------
+
 let _calendarioEventos = null;
+
+// Estado dos filtros (clique na legenda)
+let _filtroTipoAtivo = null;
+let _filtroStatusAtivo = null;
 
 document.addEventListener('DOMContentLoaded', function () {
     MontarLegendaTipos();
@@ -10,8 +16,9 @@ document.addEventListener('DOMContentLoaded', function () {
 function MontarLegendaTipos() {
     const el = document.getElementById('legenda_tipos');
     if (!el) return;
-    el.innerHTML = Object.values(TIPO_EVENTO_VISUAL).map(v =>
-        `<span class="evento-legenda-chip">
+    el.innerHTML = Object.entries(TIPO_EVENTO_VISUAL).map(([id, v]) =>
+        `<span class="evento-legenda-chip" style="cursor:pointer;"
+               data-tipo="${id}" onclick="AlternarFiltroTipo(${id})">
             <i class="fas ${v.icone}" style="color:${v.cor}"></i> ${v.label}
          </span>`
     ).join('');
@@ -21,10 +28,50 @@ function MontarLegendaStatus() {
     const el = document.getElementById('legenda_status');
     if (!el) return;
     el.innerHTML = Object.entries(STATUS_EVENTO_LABEL).map(([id, label]) =>
-        `<span class="evento-legenda-chip">
+        `<span class="evento-legenda-chip" style="cursor:pointer;"
+               data-status="${id}" onclick="AlternarFiltroStatus(${id})">
             <span class="evento-legenda-dot" style="background:${STATUS_EVENTO_COR[id]}"></span> ${label}
          </span>`
     ).join('');
+}
+
+// ---- Filtro ----------------------------------------------------------
+function AlternarFiltroTipo(id) {
+    _filtroTipoAtivo = (_filtroTipoAtivo === id) ? null : id;
+    AtualizarVisualLegenda();
+    AplicarFiltroVisual();
+}
+
+function AlternarFiltroStatus(id) {
+    _filtroStatusAtivo = (_filtroStatusAtivo === id) ? null : id;
+    AtualizarVisualLegenda();
+    AplicarFiltroVisual();
+}
+
+function AtualizarVisualLegenda() {
+    $('.evento-legenda-chip').removeClass('ativo');
+    if (_filtroTipoAtivo) $(`.evento-legenda-chip[data-tipo="${_filtroTipoAtivo}"]`).addClass('ativo');
+    if (_filtroStatusAtivo) $(`.evento-legenda-chip[data-status="${_filtroStatusAtivo}"]`).addClass('ativo');
+}
+
+// Decide se um evento combina com os filtros ativos
+function EventoCombinaComFiltro(ev) {
+    const p = ev.extendedProps;
+    const combinaTipo = !_filtroTipoAtivo || Number(p.tipoPaiId) === Number(_filtroTipoAtivo);
+    const combinaStatus = !_filtroStatusAtivo || Number(p.status) === Number(_filtroStatusAtivo);
+    return combinaTipo && combinaStatus;
+}
+
+// Liga/desliga o esmaecimento em um card
+function AplicarFiltroNoElemento(el, ev) {
+    el.classList.toggle('evento-filtrado-fora', !EventoCombinaComFiltro(ev));
+}
+
+// Aplica em todos os cards visíveis agora
+function AplicarFiltroVisual() {
+    document.querySelectorAll('.fc-event').forEach(el => {
+        if (el._fcEvento) AplicarFiltroNoElemento(el, el._fcEvento);
+    });
 }
 
 // ---- Datas -----------------------------------------------------------
@@ -108,7 +155,7 @@ function IniciarCalendarioEventos() {
             AoClicarNovoEvento(info.dateStr, info.allDay);
         },
 
-        // Tooltip nativo montado a partir de extendedProps
+        // Tooltip nativo + aplicação do filtro ao desenhar o card
         eventDidMount: function (info) {
             const p = info.event.extendedProps;
             const linhas = [info.event.title];
@@ -118,17 +165,12 @@ function IniciarCalendarioEventos() {
             if (p.pacientes) linhas.push('Pacientes: ' + p.pacientes);
             info.el.title = linhas.join('\n');
 
-            // Aplica o filtro logo que o evento é desenhado na tela
-            if (_filtroTipoAtivo || _filtroStatusAtivo) {
-                const combinaTipo = !_filtroTipoAtivo || (Number(p.tipoPaiId) === _filtroTipoAtivo);
-                const combinaStatus = !_filtroStatusAtivo || (Number(p.status) === _filtroStatusAtivo);
+            // guarda o evento no elemento (o FC v6 não coloca o id no DOM)
+            info.el._fcEvento = info.event;
 
-                if (!combinaTipo || !combinaStatus) {
-                    info.el.classList.add('evento-filtrado-fora');
-                }
-            }
+            // mantém o filtro ativo ao mudar de mês/visão
+            AplicarFiltroNoElemento(info.el, info.event);
         },
-
     });
 
     _calendarioEventos.render();
@@ -139,7 +181,7 @@ function RecarregarCalendarioEventos() {
     if (_calendarioEventos) _calendarioEventos.refetchEvents();
 }
 
-
+// ---- Conversão feed → FullCalendar -----------------------------------
 // Dia inteiro: o FullCalendar trata o fim como EXCLUSIVO, então somamos 1 dia
 function DiaSeguinteEvento(dataStr) {
     const d = new Date(dataStr.substring(0, 10) + 'T00:00:00');
@@ -171,6 +213,7 @@ function EventosDeFeedParaFullCalendar(linhas) {
                 icone: visual.icone,
                 status: status,
                 statusLabel: STATUS_EVENTO_LABEL[status],
+                tipoPaiId: Number(l.tipo_pai_id_evento),
                 tipoNome: l.tipo_evento,
                 local: l.local_evento,
                 pacientes: l.pacientes,
@@ -179,83 +222,3 @@ function EventosDeFeedParaFullCalendar(linhas) {
         };
     });
 }
-
-
-
-
-// ---- Variáveis de Estado do Filtro ----
-let _filtroTipoAtivo = null;
-let _filtroStatusAtivo = null;
-
-// ---- Legenda ---------------------------------------------------------
-function MontarLegendaTipos() {
-    const el = document.getElementById('legenda_tipos');
-    if (!el) return;
-    el.innerHTML = Object.entries(TIPO_EVENTO_VISUAL).map(([id, v]) =>
-        `<span class="evento-legenda-chip" style="cursor:pointer;" 
-               data-tipo="${id}" onclick="AlternarFiltroTipo(${id})">
-            <i class="fas ${v.icone}" style="color:${v.cor}"></i> ${v.label}
-         </span>`
-    ).join('');
-}
-
-function MontarLegendaStatus() {
-    const el = document.getElementById('legenda_status');
-    if (!el) return;
-    el.innerHTML = Object.entries(STATUS_EVENTO_LABEL).map(([id, label]) =>
-        `<span class="evento-legenda-chip" style="cursor:pointer;" 
-               data-status="${id}" onclick="AlternarFiltroStatus(${id})">
-            <span class="evento-legenda-dot" style="background:${STATUS_EVENTO_COR[id]}"></span> ${label}
-         </span>`
-    ).join('');
-}
-
-// ---- Lógica de Filtro ------------------------------------------------
-function AlternarFiltroTipo(id) {
-    // Se clicar no mesmo que já está ativo, desmarca. Se clicar em outro, muda.
-    _filtroTipoAtivo = (_filtroTipoAtivo === id) ? null : id;
-    AtualizarVisualLegenda();
-    AplicarFiltroVisual();
-}
-
-function AlternarFiltroStatus(id) {
-    _filtroStatusAtivo = (_filtroStatusAtivo === id) ? null : id;
-    AtualizarVisualLegenda();
-    AplicarFiltroVisual();
-}
-
-function AtualizarVisualLegenda() {
-    // Tira o 'ativo' de todos
-    $('.evento-legenda-chip').removeClass('ativo');
-
-    // Põe o 'ativo' nos selecionados
-    if (_filtroTipoAtivo) $(`.evento-legenda-chip[data-tipo="${_filtroTipoAtivo}"]`).addClass('ativo');
-    if (_filtroStatusAtivo) $(`.evento-legenda-chip[data-status="${_filtroStatusAtivo}"]`).addClass('ativo');
-}
-
-// Aplica a classe de opacidade nos eventos do calendário
-function AplicarFiltroVisual() {
-    if (!_calendarioEventos) return;
-
-    const eventos = _calendarioEventos.getEvents();
-
-    eventos.forEach(ev => {
-        const props = ev.extendedProps;
-
-        // Verifica se o evento combina com os filtros ativos
-        const combinaTipo = !_filtroTipoAtivo || (Number(props.tipoPaiId) === _filtroTipoAtivo);
-        const combinaStatus = !_filtroStatusAtivo || (Number(props.status) === _filtroStatusAtivo);
-
-        // Busca o elemento no DOM (FullCalendar v6 usa data-event-id)
-        const $el = $(`.fc-event[data-event-id="${ev.id}"]`);
-
-        if ($el.length > 0) {
-            if (combinaTipo && combinaStatus) {
-                $el.removeClass('evento-filtrado-fora');
-            } else {
-                $el.addClass('evento-filtrado-fora');
-            }
-        }
-    });
-}
-

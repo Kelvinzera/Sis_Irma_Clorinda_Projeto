@@ -89,8 +89,10 @@ include_once(dirname(__DIR__, 3) . '/vendor/autoload.php');
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Pessoa responsável</label>
+                      
                       <select class="form-control obg" name="pessoa_responsavel_id_paciente" id="pessoa_responsavel_id_paciente">
                       </select>
+
                     </div>
                   </div>
 
