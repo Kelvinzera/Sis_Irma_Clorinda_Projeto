@@ -269,16 +269,19 @@ class ProntuarioMODEL extends Conexao
             $voMed->setTriagemIdTriagemMedicamento($idTriagem);
             $medicamentos = $this->ListarTriagemMedicamentoMODEL($voMed);
 
+            $voAlergia = new TriagemVO();
+            $voAlergia->setTriagemIdAlergia($idTriagem);
+            $alergias = $this->ListarTriagemAlergiaMODEL($voAlergia);
+
             return [
                 'triagem' => $triagem,
                 'status_triagem_entrada' => (int) ($triagem['status_triagem_entrada'] ?? 0),
                 'substancias' => is_array($substancias) ? $substancias : [],
                 'condicoes_saude' => is_array($condicoesSaude) ? $condicoesSaude : [],
+                'alergias' => is_array($alergias) ? $alergias : [],
                 'riscos' => is_array($riscos) ? $riscos : [],
                 'medicamentos' => is_array($medicamentos) ? $medicamentos : [],
             ];
-
-            
         } catch (Exception $ex) {
             $vo->setErroTecnico($ex->getMessage());
             parent::gravarErroLog($vo);
@@ -591,27 +594,52 @@ class ProntuarioMODEL extends Conexao
 
     //#endregion USO DE SUBSTÂNCIAS
 
-    //#region CONDIÇÕES DE SAÚDE (usa getIdCondicaoSaude: depende de renomear o id na TriagemCondicaoSaudeVO)
+    //#region CONDIÇÕES DE SAÚDE E ALERGIAS
 
-    public function CadastrarTriagemCondicaoSaudeMODEL(TriagemVO $vo)
+    public function CadastrarTriagemCondicaoSaudeMODEL(int $triagemId, array $listaCondicoes, array $listaAlergias)
     {
-        $sql = $this->conexao->prepare(PRONTUARIO_SQL::INSERIR_TRIAGEM_CONDICAO_SAUDE());
-
-        $i = 1;
-        $sql->bindValue($i++, $vo->getTriagemIdCondicaoSaude());
-        $sql->bindValue($i++, $vo->getTipoCondicaoIdCondicaoSaude());
-        $sql->bindValue($i++, $vo->getEmTratmentoCondicaoSaude());
-        $sql->bindValue($i++, $vo->getObsCondicaoSaude());
-
         try {
-            $sql->execute();
+            $this->conexao->beginTransaction();
 
-            $this->avancarStatusTriagemEntrada((int) $vo->getTriagemIdCondicaoSaude(), ABA_STATUS_CONDICAO_SAUDE_CONCLUIDO);
+            if (!empty($listaCondicoes)) {
+                $sqlCond = $this->conexao->prepare(PRONTUARIO_SQL::INSERIR_TRIAGEM_CONDICAO_SAUDE());
 
+                foreach ($listaCondicoes as $vo) {
+                    $i = 1;
+                    $sqlCond->bindValue($i++, $triagemId, PDO::PARAM_INT);
+                    $sqlCond->bindValue($i++, $vo->getTipoCondicaoIdCondicaoSaude(), PDO::PARAM_INT);
+                    $sqlCond->bindValue($i++, $vo->getEmTratmentoCondicaoSaude(), PDO::PARAM_INT);
+                    $sqlCond->bindValue($i++, $vo->getAlertaCondicaoSaude(), PDO::PARAM_INT);
+                    $sqlCond->bindValue($i++, $vo->getObsCondicaoSaude());
+                    $sqlCond->execute();
+                }
+            }
+
+            if (!empty($listaAlergias)) {
+                $sqlAlergia = $this->conexao->prepare(PRONTUARIO_SQL::INSERIR_TRIAGEM_ALERGIA());
+
+                foreach ($listaAlergias as $vo) {
+                    $i = 1;
+                    $sqlAlergia->bindValue($i++, $triagemId, PDO::PARAM_INT);
+                    $sqlAlergia->bindValue($i++, $vo->getTipoAlergiaIdAlergia(), PDO::PARAM_INT);
+                    $sqlAlergia->bindValue($i++, $vo->getAgenteAlergiaAlergia());
+                    $sqlAlergia->bindValue($i++, $vo->getReacaoAlergiaAlergia());
+                    $sqlAlergia->bindValue($i++, $vo->getGravidadeAlergiaIdAlergia(), PDO::PARAM_INT);
+                    $sqlAlergia->execute();
+                }
+            }
+
+            $this->avancarStatusTriagemEntrada($triagemId, ABA_STATUS_CONDICAO_SAUDE_CONCLUIDO);
+
+            $this->conexao->commit();
             return 1;
         } catch (Exception $ex) {
-            $vo->setErroTecnico($ex->getMessage());
-            parent::gravarErroLog($vo);
+            if ($this->conexao->inTransaction()) {
+                $this->conexao->rollBack();
+            }
+            $voErro = $listaCondicoes[0] ?? $listaAlergias[0] ?? new TriagemVO();
+            $voErro->setErroTecnico($ex->getMessage());
+            parent::gravarErroLog($voErro);
             return -1;
         }
     }
@@ -621,11 +649,12 @@ class ProntuarioMODEL extends Conexao
         $sql = $this->conexao->prepare(PRONTUARIO_SQL::ATUALIZAR_TRIAGEM_CONDICAO_SAUDE());
 
         $i = 1;
-        $sql->bindValue($i++, $vo->getTipoCondicaoIdCondicaoSaude());
-        $sql->bindValue($i++, $vo->getEmTratmentoCondicaoSaude());
+        $sql->bindValue($i++, $vo->getTipoCondicaoIdCondicaoSaude(), PDO::PARAM_INT);
+        $sql->bindValue($i++, $vo->getEmTratmentoCondicaoSaude(), PDO::PARAM_INT);
+        $sql->bindValue($i++, $vo->getAlertaCondicaoSaude(), PDO::PARAM_INT);
         $sql->bindValue($i++, $vo->getObsCondicaoSaude());
-        $sql->bindValue($i++, $vo->getIdCondicaoSaude());
-        $sql->bindValue($i++, $vo->getTriagemIdCondicaoSaude());
+        $sql->bindValue($i++, $vo->getIdCondicaoSaude(), PDO::PARAM_INT);
+        $sql->bindValue($i++, $vo->getTriagemIdCondicaoSaude(), PDO::PARAM_INT);
 
         try {
             $sql->execute();
@@ -642,8 +671,8 @@ class ProntuarioMODEL extends Conexao
         $sql = $this->conexao->prepare(PRONTUARIO_SQL::EXCLUIR_TRIAGEM_CONDICAO_SAUDE());
 
         $i = 1;
-        $sql->bindValue($i++, $vo->getIdCondicaoSaude());
-        $sql->bindValue($i++, $vo->getTriagemIdCondicaoSaude());
+        $sql->bindValue($i++, $vo->getIdCondicaoSaude(), PDO::PARAM_INT);
+        $sql->bindValue($i++, $vo->getTriagemIdCondicaoSaude(), PDO::PARAM_INT);
 
         try {
             $sql->execute();
@@ -660,7 +689,7 @@ class ProntuarioMODEL extends Conexao
         $sql = $this->conexao->prepare(PRONTUARIO_SQL::LISTAR_TRIAGEM_CONDICAO_SAUDE());
 
         $i = 1;
-        $sql->bindValue($i++, $vo->getTriagemIdCondicaoSaude());
+        $sql->bindValue($i++, $vo->getTriagemIdCondicaoSaude(), PDO::PARAM_INT);
 
         try {
             $sql->execute();
@@ -672,7 +701,64 @@ class ProntuarioMODEL extends Conexao
         }
     }
 
-    //#endregion CONDIÇÕES DE SAÚDE
+    public function AtualizarTriagemAlergiaMODEL(TriagemVO $vo)
+    {
+        $sql = $this->conexao->prepare(PRONTUARIO_SQL::ATUALIZAR_TRIAGEM_ALERGIA());
+
+        $i = 1;
+        $sql->bindValue($i++, $vo->getTipoAlergiaIdAlergia(), PDO::PARAM_INT);
+        $sql->bindValue($i++, $vo->getAgenteAlergiaAlergia());
+        $sql->bindValue($i++, $vo->getReacaoAlergiaAlergia());
+        $sql->bindValue($i++, $vo->getGravidadeAlergiaIdAlergia(), PDO::PARAM_INT);
+        $sql->bindValue($i++, $vo->getIdTriagemAlergia(), PDO::PARAM_INT);
+        $sql->bindValue($i++, $vo->getTriagemIdAlergia(), PDO::PARAM_INT);
+
+        try {
+            $sql->execute();
+            return 1;
+        } catch (Exception $ex) {
+            $vo->setErroTecnico($ex->getMessage());
+            parent::gravarErroLog($vo);
+            return -1;
+        }
+    }
+
+    public function ExcluirTriagemAlergiaMODEL(TriagemVO $vo)
+    {
+        $sql = $this->conexao->prepare(PRONTUARIO_SQL::EXCLUIR_TRIAGEM_ALERGIA());
+
+        $i = 1;
+        $sql->bindValue($i++, $vo->getIdTriagemAlergia(), PDO::PARAM_INT);
+        $sql->bindValue($i++, $vo->getTriagemIdAlergia(), PDO::PARAM_INT);
+
+        try {
+            $sql->execute();
+            return 1;
+        } catch (Exception $ex) {
+            $vo->setErroTecnico($ex->getMessage());
+            parent::gravarErroLog($vo);
+            return -1;
+        }
+    }
+
+    public function ListarTriagemAlergiaMODEL(TriagemVO $vo)
+    {
+        $sql = $this->conexao->prepare(PRONTUARIO_SQL::LISTAR_TRIAGEM_ALERGIA());
+
+        $i = 1;
+        $sql->bindValue($i++, $vo->getTriagemIdAlergia(), PDO::PARAM_INT);
+
+        try {
+            $sql->execute();
+            return $sql->fetchAll(\PDO::FETCH_ASSOC);
+        } catch (Exception $ex) {
+            $vo->setErroTecnico($ex->getMessage());
+            parent::gravarErroLog($vo);
+            return -1;
+        }
+    }
+
+    //#endregion CONDIÇÕES DE SAÚDE E ALERGIAS
 
     //#region RISCOS
 

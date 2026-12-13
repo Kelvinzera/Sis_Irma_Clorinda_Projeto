@@ -304,19 +304,53 @@ class ProntuarioEndPoint extends ApiRequest
     //#endregion USO DE SUBSTÂNCIAS
 
 
-    //#region CONDIÇÕES DE SAÚDE
+    //#region CONDIÇÕES DE SAÚDE E ALERGIAS
 
     public function CadastrarTriagemCondicaoSaudeAPI()
     {
-        $vo = new TriagemVO();
+        $triagemId = (int) ($this->params['triagem_id_condicao_saude'] ?? $this->params['id_triagem'] ?? 0);
+        $rawCondicoes = $this->params['condicoes_saude'] ?? [];
+        $rawAlergias = $this->params['alergias'] ?? [];
 
-        $vo->setIdCondicaoSaude((int) ($this->params['id_condicao_saude'] ?? 0));
-        $vo->setTriagemIdCondicaoSaude((int) ($this->params['triagem_id_condicao_saude'] ?? 0));
-        $vo->setTipoCondicaoIdCondicaoSaude((int) ($this->params['tipo_condicao_id_condicao_saude'] ?? 0));
-        $vo->setEmTratamentoCondicaoSaude((int) ($this->params['em_tratamento_condicao_saude'] ?? 0));
-        $vo->setObsCondicaoSaude(trim((string) ($this->params['obs_condicao_saude'] ?? '')));
+        if (!is_array($rawCondicoes) || !is_array($rawAlergias)) {
+            return TRIAGEM_DADOS_INVALIDOS;
+        }
 
-        return $this->ctrl_user->CadastrarTriagemCondicaoSaudeCTRL($vo);
+        $listaCondicoes = [];
+        foreach ($rawCondicoes as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $vo = new TriagemVO();
+            $vo->setIdCondicaoSaude((int) ($item['id_condicao_saude'] ?? 0));
+            $vo->setTriagemIdCondicaoSaude($triagemId);
+            $vo->setTipoCondicaoIdCondicaoSaude((int) ($item['tipo_condicao_id_condicao_saude'] ?? 0));
+            $vo->setEmTratamentoCondicaoSaude((int) ($item['em_tratamento_condicao_saude'] ?? 0));
+            $vo->setAlertaCondicaoSaude((int) ($item['alerta_condicao_saude'] ?? 0));
+            $vo->setObsCondicaoSaude(trim((string) ($item['obs_condicao_saude'] ?? '')));
+
+            $listaCondicoes[] = $vo;
+        }
+
+        $listaAlergias = [];
+        foreach ($rawAlergias as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $vo = new TriagemVO();
+            $vo->setIdTriagemAlergia((int) ($item['id_triagem_alergia'] ?? 0));
+            $vo->setTriagemIdAlergia($triagemId);
+            $vo->setTipoAlergiaIdAlergia((int) ($item['tipo_alergia_id_alergia'] ?? 0));
+            $vo->setAgenteAlergiaAlergia(trim((string) ($item['agente_alergia'] ?? '')));
+            $vo->setReacaoAlergiaAlergia(trim((string) ($item['reacao_alergia'] ?? '')));
+            $vo->setGravidadeAlergiaIdAlergia((int) ($item['gravidade_id_alergia'] ?? 0));
+
+            $listaAlergias[] = $vo;
+        }
+
+        return $this->ctrl_user->CadastrarTriagemCondicaoSaudeCTRL($triagemId, $listaCondicoes, $listaAlergias);
     }
 
     public function AtualizarTriagemCondicaoSaudeAPI()
@@ -327,6 +361,7 @@ class ProntuarioEndPoint extends ApiRequest
         $vo->setTriagemIdCondicaoSaude((int) ($this->params['triagem_id_condicao_saude'] ?? 0));
         $vo->setTipoCondicaoIdCondicaoSaude((int) ($this->params['tipo_condicao_id_condicao_saude'] ?? 0));
         $vo->setEmTratamentoCondicaoSaude((int) ($this->params['em_tratamento_condicao_saude'] ?? 0));
+        $vo->setAlertaCondicaoSaude((int) ($this->params['alerta_condicao_saude'] ?? 0));
         $vo->setObsCondicaoSaude(trim((string) ($this->params['obs_condicao_saude'] ?? '')));
 
         return $this->ctrl_user->AtualizarTriagemCondicaoSaudeCTRL($vo);
@@ -351,7 +386,40 @@ class ProntuarioEndPoint extends ApiRequest
         return $this->ctrl_user->ListarTriagemCondicaoSaudeCTRL($vo);
     }
 
-    //#endregion CONDIÇÕES DE SAÚDE
+    public function AtualizarTriagemAlergiaAPI()
+    {
+        $vo = new TriagemVO();
+
+        $vo->setIdTriagemAlergia((int) ($this->params['id_triagem_alergia'] ?? 0));
+        $vo->setTriagemIdAlergia((int) ($this->params['triagem_id_alergia'] ?? 0));
+        $vo->setTipoAlergiaIdAlergia((int) ($this->params['tipo_alergia_id_alergia'] ?? 0));
+        $vo->setAgenteAlergiaAlergia(trim((string) ($this->params['agente_alergia'] ?? '')));
+        $vo->setReacaoAlergiaAlergia(trim((string) ($this->params['reacao_alergia'] ?? '')));
+        $vo->setGravidadeAlergiaIdAlergia((int) ($this->params['gravidade_id_alergia'] ?? 0));
+
+        return $this->ctrl_user->AtualizarTriagemAlergiaCTRL($vo);
+    }
+
+    public function ExcluirTriagemAlergiaAPI()
+    {
+        $vo = new TriagemVO();
+
+        $vo->setIdTriagemAlergia((int) ($this->params['id_triagem_alergia'] ?? 0));
+        $vo->setTriagemIdAlergia((int) ($this->params['triagem_id_alergia'] ?? 0));
+
+        return $this->ctrl_user->ExcluirTriagemAlergiaCTRL($vo);
+    }
+
+    public function ListarTriagemAlergiaAPI()
+    {
+        $vo = new TriagemVO();
+
+        $vo->setTriagemIdAlergia((int) ($this->params['triagem_id_alergia'] ?? 0));
+
+        return $this->ctrl_user->ListarTriagemAlergiaCTRL($vo);
+    }
+
+    //#endregion CONDIÇÕES DE SAÚDE E ALERGIAS
 
 
     //#region RISCOS

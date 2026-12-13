@@ -4742,6 +4742,8 @@ function TriagemEntrada_ConfirmarFinalizacao() {
 
 // --- Inicialização ---
 async function TriagemEntrada_Iniciar() {
+  IniciarDinamicaLinhasTriagem();
+
   const ficha_ok = await TriagemEntrada_CarregarFicha();
 
   TriagemEntrada_CarregarProgressoEntrada();
@@ -5020,11 +5022,7 @@ function Internacoes_Filtrar() {
 
 //------controle de linhas da aba "Uso Substancia"
 
-function AbrirModalSubstancia(btn) {
-  linhaSubstanciaAtiva = btn.closest(".linha-substancia");
-  $("#triagem_substancia").modal("show");
-}
-
+/*
 function AdicionarLinhaSubstancia() {
   const container = document.getElementById("lista_linhas_substancias");
   const primeiraLinha = container.querySelector(".linha-substancia");
@@ -5133,7 +5131,27 @@ function AtualizarDescricaoLinhaSubstancia(linhaEl) {
   // Mostra ou esconde o box principal da linha
   boxGeral.classList.toggle("d-none", !descVia && !descFreq);
 }
+*/
 
+function AbrirModalSubstancia(btn) {
+  linhaSubstanciaAtiva = btn.closest(".linha-substancia");
+  $("#triagem_substancia").modal("show");
+}
+
+function AdicionarLinhaSubstancia() {
+  ClonarLinha("#lista_linhas_substancias", ".linha-substancia", novaLinha => {
+    novaLinha.querySelector(".sub-id-valor").value = "";
+    novaLinha.querySelector(".sub-nome-display").value = "";
+  });
+}
+
+function AdicionarLinhaCondicao() {
+  ClonarLinha("#lista_linhas_condicoes", ".linha-condicao");
+}
+
+function AdicionarLinhaAlergia() {
+  ClonarLinha("#lista_linhas_alergias", ".linha-alergia");
+}
 
 function ToggleObsSubstancia(btn) {
   const linha = btn.closest(".linha-substancia");

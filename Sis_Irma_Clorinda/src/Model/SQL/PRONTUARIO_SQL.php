@@ -434,23 +434,25 @@ class PRONTUARIO_SQL
     // CONDIÇÕES DE SAÚDE (tb_triagem_condicao_saude)
     // =====================================================================
 
-    /** Parâmetros: 1 triagem_id, 2 tipo_condicao_id, 3 em_tratamento, 4 obs */
+    /** Parâmetros: 1 triagem_id, 2 tipo_condicao_id, 3 em_tratamento, 4 alerta, 5 obs */
     public static function INSERIR_TRIAGEM_CONDICAO_SAUDE(): string
     {
         return "INSERT INTO tb_triagem_condicao_saude (
                     triagem_id_condicao_saude,
                     tipo_condicao_id_condicao_saude,
                     em_tratamento_condicao_saude,
+                    alerta_condicao_saude,
                     obs_condicao_saude
-                ) VALUES (?, ?, ?, ?)";
+                ) VALUES (?, ?, ?, ?, ?)";
     }
 
-    /** Parâmetros: 1 tipo_condicao_id, 2 em_tratamento, 3 obs, 4 id_condicao_saude, 5 triagem_id */
+    /** Parâmetros: 1 tipo_condicao_id, 2 em_tratamento, 3 alerta, 4 obs, 5 id_condicao_saude, 6 triagem_id */
     public static function ATUALIZAR_TRIAGEM_CONDICAO_SAUDE(): string
     {
         return "UPDATE tb_triagem_condicao_saude
                    SET tipo_condicao_id_condicao_saude = ?,
                        em_tratamento_condicao_saude = ?,
+                       alerta_condicao_saude = ?,
                        obs_condicao_saude = ?
                  WHERE id_condicao_saude = ?
                    AND triagem_id_condicao_saude = ?";
@@ -471,11 +473,65 @@ class PRONTUARIO_SQL
                        c.tipo_condicao_id_condicao_saude AS tipo_id,
                        tip.descricao_dominio_item AS tipo_descricao,
                        c.em_tratamento_condicao_saude AS em_tratamento,
+                       c.alerta_condicao_saude AS alerta,
                        c.obs_condicao_saude AS obs
                   FROM tb_triagem_condicao_saude c
                  INNER JOIN tb_dominio_item tip ON tip.id_dominio_item = c.tipo_condicao_id_condicao_saude
                  WHERE c.triagem_id_condicao_saude = ?
                  ORDER BY c.id_condicao_saude";
+    }
+
+    // =====================================================================
+    // ALERGIAS (tb_triagem_alergia)
+    // =====================================================================
+
+    /** Parâmetros: 1 triagem_id, 2 tipo_alergia_id, 3 agente, 4 reacao, 5 gravidade_id */
+    public static function INSERIR_TRIAGEM_ALERGIA(): string
+    {
+        return "INSERT INTO tb_triagem_alergia (
+                    triagem_id_alergia,
+                    tipo_alergia_id_alergia,
+                    agente_alergia,
+                    reacao_alergia,
+                    gravidade_id_alergia
+                ) VALUES (?, ?, ?, ?, ?)";
+    }
+
+    /** Parâmetros: 1 tipo_alergia_id, 2 agente, 3 reacao, 4 gravidade_id, 5 id_triagem_alergia, 6 triagem_id */
+    public static function ATUALIZAR_TRIAGEM_ALERGIA(): string
+    {
+        return "UPDATE tb_triagem_alergia
+                   SET tipo_alergia_id_alergia = ?,
+                       agente_alergia = ?,
+                       reacao_alergia = ?,
+                       gravidade_id_alergia = ?
+                 WHERE id_triagem_alergia = ?
+                   AND triagem_id_alergia = ?";
+    }
+
+    /** Parâmetros: 1 id_triagem_alergia, 2 triagem_id */
+    public static function EXCLUIR_TRIAGEM_ALERGIA(): string
+    {
+        return "DELETE FROM tb_triagem_alergia
+                 WHERE id_triagem_alergia = ?
+                   AND triagem_id_alergia = ?";
+    }
+
+    /** Parâmetros: 1 triagem_id */
+    public static function LISTAR_TRIAGEM_ALERGIA(): string
+    {
+        return "SELECT a.id_triagem_alergia AS id,
+                       a.tipo_alergia_id_alergia AS tipo_id,
+                       tip.descricao_dominio_item AS tipo_descricao,
+                       a.agente_alergia AS agente,
+                       a.reacao_alergia AS reacao,
+                       a.gravidade_id_alergia AS gravidade_id,
+                       gra.descricao_dominio_item AS gravidade_descricao
+                  FROM tb_triagem_alergia a
+                 INNER JOIN tb_dominio_item tip ON tip.id_dominio_item = a.tipo_alergia_id_alergia
+                 INNER JOIN tb_dominio_item gra ON gra.id_dominio_item = a.gravidade_id_alergia
+                 WHERE a.triagem_id_alergia = ?
+                 ORDER BY a.id_triagem_alergia";
     }
 
     // =====================================================================

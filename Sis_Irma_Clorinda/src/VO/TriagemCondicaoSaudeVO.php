@@ -10,6 +10,7 @@ class TriagemCondicaoSaudeVO extends TriagemDiariaVO
     private int $triagem_id_condicao_saude;
     private int $tipo_condicao_id_condicao_saude;
     private int $em_tratamento_condicao_saude;
+    private int $alerta_condicao_saude;
     private string $obs_condicao_saude;
 
 
@@ -49,6 +50,15 @@ class TriagemCondicaoSaudeVO extends TriagemDiariaVO
     public function getEmTratmentoCondicaoSaude(): int
     {
         return $this->em_tratamento_condicao_saude;
+    }
+
+    public function setAlertaCondicaoSaude(int $p_alerta_condicao_saude): void
+    {
+        $this->alerta_condicao_saude = $p_alerta_condicao_saude;
+    }
+    public function getAlertaCondicaoSaude(): int
+    {
+        return $this->alerta_condicao_saude;
     }
 
     public function setObsCondicaoSaude(string $p_obs_condicao_saude): void

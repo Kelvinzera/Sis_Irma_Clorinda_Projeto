@@ -4,7 +4,7 @@ namespace Src\VO;
 
 use Src\_Public\Util;
 
-class TriagemVO extends TriagemCondicaoSaudeVO
+class TriagemVO extends TriagemAlergiaVO
 {
     private int $id;
     private int $usuario_id_triagem;

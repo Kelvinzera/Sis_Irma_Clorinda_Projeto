@@ -359,28 +359,31 @@ function TriagemEntrada_PreencherSubstancias(lista) {
         const textareaObs = linha.querySelector(".sub-obs");
         const boxObs = linha.querySelector(".box-obs");
 
-        if (inputId) inputId.value = item.substancia_id_triagem_substancia ?? item.id_substancia ?? "";
+        if (inputId) {
+            inputId.value = item.substancia_id ?? "";
+        }
         if (inputNome) {
-            inputNome.value = item.nome_substancia ?? item.descricao_substancia ?? item.substancia_nome ?? "";
+            inputNome.value = item.substancia_descricao ?? "";
         }
         if (selectVia) {
-            selectVia.value = item.via_administracao_id_triagem_substancia ?? "";
+            selectVia.value = item.via_id ?? "";
             selectVia.dispatchEvent(new Event("change", { bubbles: true }));
         }
         if (selectFreq) {
-            selectFreq.value = item.frequencia_id_triagem_substancia ?? "";
+            selectFreq.value = item.frequencia_id ?? "";
             selectFreq.dispatchEvent(new Event("change", { bubbles: true }));
         }
-        if (inputData && item.ultimo_uso_triagem_substancia) {
-            inputData.value = String(item.ultimo_uso_triagem_substancia).slice(0, 10);
+        if (inputData && item.ultimo_uso) {
+            inputData.value = String(item.ultimo_uso).slice(0, 10);
         }
-        if (textareaObs && item.obs_triagem_substancia) {
-            textareaObs.value = item.obs_triagem_substancia;
+        if (textareaObs && item.obs) {
+            textareaObs.value = item.obs;
             if (boxObs) boxObs.style.display = "block";
             if (typeof AtualizarStatusObs === "function") AtualizarStatusObs(textareaObs);
         }
     });
 }
+
 
 function TriagemEntrada_PreencherListasSalvas(dados) {
     if (!dados) return;
@@ -1089,7 +1092,7 @@ async function SelecionarViaAdmSubstancia() {
             PreencherSelectDominioSubstancia(select, listaItens, "Selecione...");
         });
 
-        VincularDescricaoLinhaSubstancia();
+        //VincularDescricaoLinhaSubstancia();
 
     } catch (error) {
         Mensagem(error.message, COR_MSG_ERRO);
@@ -1126,7 +1129,7 @@ async function SelecionarFrequenciaSubstancia() {
             PreencherSelectDominioSubstancia(select, listaItens, "Selecione...");
         });
 
-        VincularDescricaoLinhaSubstancia();
+        //VincularDescricaoLinhaSubstancia();
 
     } catch (error) {
         Mensagem(error.message, COR_MSG_ERRO);

@@ -402,7 +402,7 @@ include_once(dirname(__DIR__, 3) . '/vendor/autoload.php');
                             <div id="lista_linhas_substancias">
 
                                 <!-- Linha 1 (modelo base) -->
-                                <div class="card border mb-2 linha-substancia">
+                                <div class="card border mb-2 linha-substancia linha-item">
                                     <div class="card-body py-2 px-3">
                                         <div class="row align-items-end">
 
@@ -423,15 +423,15 @@ include_once(dirname(__DIR__, 3) . '/vendor/autoload.php');
                                             <!-- Via de administração -->
                                             <div class="col-md-2 mb-2 mb-md-0">
                                                 <label class="d-block small font-weight-bold mb-1">Via de adm. <span class="text-danger">*</span></label>
-                                                <select class="form-control form-control-sm sub-via obg">
-
+                                                <select class="form-control form-control-sm sub-via js-select-desc obg" data-desc-target="item-desc-via">
+                                                    <option value="">Selecione...</option>
                                                 </select>
                                             </div>
 
                                             <!-- Frequência -->
                                             <div class="col-md-2 mb-2 mb-md-0">
                                                 <label class="d-block small font-weight-bold mb-1">Frequência <span class="text-danger">*</span></label>
-                                                <select class="form-control form-control-sm sub-frequencia obg">
+                                                <select class="form-control form-control-sm sub-frequencia js-select-desc obg" data-desc-target="item-desc-freq">
                                                     <option value="">Selecione...</option>
                                                 </select>
                                             </div>
@@ -444,39 +444,42 @@ include_once(dirname(__DIR__, 3) . '/vendor/autoload.php');
 
                                             <!-- Ações da linha: Observação + Remover -->
                                             <div class="col-md-2 d-flex justify-content-end align-items-center mb-2 mb-md-0">
-                                                <button type="button" class="btn btn-light border btn-acao-linha btn-toggle-obs mr-1" onclick="ToggleObsSubstancia(this)" title="Adicionar/ver observação">
+                                                <button type="button" class="btn btn-light border btn-acao-linha js-toggle-obs mr-1"
+                                                    onclick="ToggleObservacaoLinha(this, '.linha-substancia')" title="Adicionar/ver observação">
                                                     <i class="fas fa-comment-dots"></i>
                                                 </button>
-                                                <button type="button" class="btn btn-light border text-danger btn-acao-linha btn-remover-linha" onclick="RemoverLinhaSubstancia(this)" title="Remover substância" disabled>
+                                                <button type="button" class="btn btn-light border text-danger btn-acao-linha js-btn-remover"
+                                                    onclick="RemoverLinha(this, '.linha-substancia')" title="Remover substância" disabled>
                                                     <i class="fas fa-trash-alt"></i>
                                                 </button>
                                             </div>
 
-                                            <!-- AQUI ENTRA O BOX DE DESCRIÇÃO DA VIA / FREQUÊNCIA (12 colunas) -->
-                                            <div class="col-12 mt-2 box-desc-substancia d-none">
+                                            <!-- Box de descrição da via / frequência -->
+                                            <div class="col-12 mt-2 js-box-desc d-none">
                                                 <div class="bg-light border-left border-info rounded p-2 text-dark small" style="border-left-width: 4px !important;">
-                                                    <div class="item-desc-via d-none">
+                                                    <div class="js-item-desc item-desc-via d-none">
                                                         <i class="fas fa-info-circle text-info mr-1"></i>
-                                                        <strong class="titulo-desc-via"></strong>: <span class="texto-desc-via"></span>
+                                                        <strong class="js-desc-titulo"></strong>: <span class="js-desc-texto"></span>
                                                     </div>
-                                                    <div class="item-desc-freq d-none">
+                                                    <div class="js-item-desc item-desc-freq d-none">
                                                         <i class="fas fa-info-circle text-info mr-1"></i>
-                                                        <strong class="titulo-desc-freq"></strong>: <span class="texto-desc-freq"></span>
+                                                        <strong class="js-desc-titulo"></strong>: <span class="js-desc-texto"></span>
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            <!-- Gaveta expansível de Observação (12 colunas) -->
-                                            <div class="col-12 mt-2 box-obs" style="display: none;">
+                                            <!-- Gaveta expansível de Observação -->
+                                            <div class="col-12 mt-2 js-box-obs" style="display: none;">
                                                 <label class="d-block small font-weight-bold mb-1 text-muted">Observações desta substância</label>
-                                                <textarea class="form-control form-control-sm sub-obs" rows="2" oninput="AtualizarStatusObs(this)" placeholder="Quantidade habitual, tempo de uso, uso combinado, histórico de abstinência..."></textarea>
+                                                <textarea class="form-control form-control-sm sub-obs js-campo-obs" rows="2"
+                                                    placeholder="Quantidade habitual, tempo de uso, uso combinado, histórico de abstinência..."></textarea>
                                             </div>
 
                                         </div>
                                     </div>
                                 </div>
 
-                            </div>
+                            </div> <!-- fecha #lista_linhas_substancias -->
 
                             <!-- Botão Salvar da Aba -->
                             <div class="row mt-3">
@@ -486,28 +489,160 @@ include_once(dirname(__DIR__, 3) . '/vendor/autoload.php');
                                     </button>
                                 </div>
                             </div>
-                        </div>
+                        </div> <!-- fecha #tri_painel_substancias -->
 
-                        <!-- ABA 3: Condições de saúde (tb_triagem_condicao_saude) -->
+
+                        <!-- ABA 3: Condições de saúde e Alergias -->
                         <div class="tab-pane fade painel-aba" id="tri_painel_condicoes" role="tabpanel">
-                            <div class="painel-aba__topo">
-                                <div>
-                                    <h2 class="painel-aba__titulo">Condições de saúde</h2>
-                                    <p class="painel-aba__descricao">Informe as condições de saúde do paciente, alergias e histórico relevante.</p>
-                                </div>
-                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="TriagemEntrada_Adicionar('condicoes')">
-                                    <i class="fas fa-plus"></i> Adicionar condição
+
+                            <!-- Bloco A: Condições de saúde (tb_triagem_condicao_saude) -->
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="secao-titulo mb-0">Condições de saúde</div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="AdicionarLinhaCondicao()">
+                                    <i class="fas fa-plus mr-1"></i> Adicionar condição
                                 </button>
                             </div>
-                            <div id="tri_lista_condicoes"></div>
-                            <div class="painel-aba__rodape">
+
+                            <div id="lista_linhas_condicoes">
+                                <div class="card border mb-2 linha-condicao linha-item">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="row align-items-end">
+
+                                            <div class="col-md-5 mb-2 mb-md-0">
+                                                <label class="d-block small font-weight-bold mb-1">Condição <span class="text-danger">*</span></label>
+                                                <select class="form-control form-control-sm cond-tipo js-select-desc obg" data-desc-target="item-desc-cond">
+                                                    <option value="">Selecione...</option>
+                                                </select>
+                                                <div class="invalid-feedback">Selecione a condição.</div>
+                                            </div>
+
+                                            <div class="col-md-3 mb-2 mb-md-0">
+                                                <label class="d-block small font-weight-bold mb-1">Em tratamento <span class="text-danger">*</span></label>
+                                                <select class="form-control form-control-sm cond-em-tratamento obg">
+                                                    <option value="">Selecione...</option>
+                                                    <option value="0">Não</option>
+                                                    <option value="1">Sim</option>
+                                                </select>
+                                                <div class="invalid-feedback">Informe se está em tratamento.</div>
+                                            </div>
+
+                                            <div class="col-md-2 mb-2 mb-md-0">
+                                                <label class="d-block small font-weight-bold mb-1">Alerta</label>
+                                                <select class="form-control form-control-sm cond-alerta" data-default="0">
+                                                    <option value="0" selected>Não</option>
+                                                    <option value="1">Sim</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-2 d-flex justify-content-end align-items-center mb-2 mb-md-0">
+                                                <button type="button" class="btn btn-light border btn-acao-linha js-toggle-obs mr-1"
+                                                    onclick="ToggleObservacaoLinha(this, '.linha-condicao')" title="Adicionar/ver observação">
+                                                    <i class="fas fa-comment-dots"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-light border text-danger btn-acao-linha js-btn-remover"
+                                                    onclick="RemoverLinha(this, '.linha-condicao')" title="Remover condição" disabled>
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+
+                                            <div class="col-12 mt-2 js-box-desc d-none">
+                                                <div class="bg-light border-left border-info rounded p-2 text-dark small" style="border-left-width: 4px !important;">
+                                                    <div class="js-item-desc item-desc-cond d-none">
+                                                        <i class="fas fa-info-circle text-info mr-1"></i>
+                                                        <strong class="js-desc-titulo"></strong>: <span class="js-desc-texto"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 mt-2 js-box-obs" style="display: none;">
+                                                <label class="d-block small font-weight-bold mb-1 text-muted">Observações desta condição</label>
+                                                <textarea class="form-control form-control-sm cond-obs js-campo-obs" rows="2" maxlength="255"
+                                                    placeholder="Detalhes do tratamento, acompanhamento, histórico..."></textarea>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Bloco B: Alergias (tb_triagem_alergia) -->
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="secao-titulo mb-0">Alergias</div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="AdicionarLinhaAlergia()">
+                                    <i class="fas fa-plus mr-1"></i> Adicionar alergia
+                                </button>
+                            </div>
+
+                            <div id="lista_linhas_alergias">
+                                <div class="card border mb-2 linha-alergia linha-item">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="row align-items-end">
+
+                                            <div class="col-md-3 mb-2 mb-md-0">
+                                                <label class="d-block small font-weight-bold mb-1">Tipo <span class="text-danger">*</span></label>
+                                                <select class="form-control form-control-sm alergia-tipo js-select-desc obg" data-desc-target="item-desc-alergia-tipo">
+                                                    <option value="">Selecione...</option>
+                                                </select>
+                                                <div class="invalid-feedback">Selecione o tipo.</div>
+                                            </div>
+
+                                            <div class="col-md-3 mb-2 mb-md-0">
+                                                <label class="d-block small font-weight-bold mb-1">Agente <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control form-control-sm alergia-agente obg" maxlength="100"
+                                                    placeholder="Ex.: Dipirona, Penicilina, Látex">
+                                                <div class="invalid-feedback">Informe o agente.</div>
+                                            </div>
+
+                                            <div class="col-md-2 mb-2 mb-md-0">
+                                                <label class="d-block small font-weight-bold mb-1">Gravidade <span class="text-danger">*</span></label>
+                                                <select class="form-control form-control-sm alergia-gravidade js-select-desc obg" data-desc-target="item-desc-alergia-grav">
+                                                    <option value="">Selecione...</option>
+                                                </select>
+                                                <div class="invalid-feedback">Selecione a gravidade.</div>
+                                            </div>
+
+                                            <div class="col-md-3 mb-2 mb-md-0">
+                                                <label class="d-block small font-weight-bold mb-1">Reação</label>
+                                                <input type="text" class="form-control form-control-sm alergia-reacao" maxlength="100"
+                                                    placeholder="Ex.: Urticária, falta de ar">
+                                            </div>
+
+                                            <div class="col-md-1 d-flex justify-content-end align-items-center mb-2 mb-md-0">
+                                                <button type="button" class="btn btn-light border text-danger btn-acao-linha js-btn-remover"
+                                                    onclick="RemoverLinha(this, '.linha-alergia')" title="Remover alergia" disabled>
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+
+                                            <div class="col-12 mt-2 js-box-desc d-none">
+                                                <div class="bg-light border-left border-info rounded p-2 text-dark small" style="border-left-width: 4px !important;">
+                                                    <div class="js-item-desc item-desc-alergia-tipo d-none">
+                                                        <i class="fas fa-info-circle text-info mr-1"></i>
+                                                        <strong class="js-desc-titulo"></strong>: <span class="js-desc-texto"></span>
+                                                    </div>
+                                                    <div class="js-item-desc item-desc-alergia-grav d-none">
+                                                        <i class="fas fa-info-circle text-info mr-1"></i>
+                                                        <strong class="js-desc-titulo"></strong>: <span class="js-desc-texto"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="painel-aba__rodape mt-3">
                                 <button type="button" class="btn btn-light" onclick="TriagemEntrada_MostrarAba('substancias')">
                                     <i class="fas fa-arrow-left"></i> Voltar
                                 </button>
-                                <button type="button" class="btn btn-primary" onclick="TriagemEntrada_ConcluirAba('condicoes')">
+                                <button type="button" class="btn btn-primary" onclick="CadastrarTriagemCondicaoSaude()">
                                     Salvar e continuar <i class="fas fa-arrow-right"></i>
                                 </button>
                             </div>
+
                         </div>
 
                         <!-- ABA 4: Riscos (tb_triagem_risco) -->
@@ -590,6 +725,7 @@ include_once(dirname(__DIR__, 3) . '/vendor/autoload.php');
 
         <!-- Arquivos do sistema -->
         <script src="../../resource/js/mensagem.js"></script>
+        <script src="../../resource/js/controle_abas_prontuario.js"></script>
         <script src="../../resource/js/funcoes.js"></script>
         <script src="../../resource/ajax/internacao_ajax.js"></script>
         <script src="../../resource/ajax/triagem_ajax.js"></script>

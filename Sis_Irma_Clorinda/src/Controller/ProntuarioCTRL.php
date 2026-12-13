@@ -221,15 +221,35 @@ class ProntuarioCTRL
     //#endregion USO DE SUBSTÂNCIAS
 
 
-    //#region CONDIÇÕES DE SAÚDE
+    //#region CONDIÇÕES DE SAÚDE E ALERGIAS
 
-    public function CadastrarTriagemCondicaoSaudeCTRL(TriagemVO $vo)
+    public function CadastrarTriagemCondicaoSaudeCTRL(int $triagemId, array $listaCondicoes, array $listaAlergias)
     {
-        if (empty($vo->getTriagemIdCondicaoSaude()) || !$this->condicaoSaudeValida($vo)) {
+        if ($triagemId <= 0 || (empty($listaCondicoes) && empty($listaAlergias))) {
             return TRIAGEM_DADOS_INVALIDOS;
         }
 
-        return $this->model->CadastrarTriagemCondicaoSaudeMODEL($vo);
+        foreach ($listaCondicoes as $vo) {
+            if (!($vo instanceof TriagemVO)) {
+                return TRIAGEM_DADOS_INVALIDOS;
+            }
+            $vo->setTriagemIdCondicaoSaude($triagemId);
+            if (!$this->condicaoSaudeValida($vo)) {
+                return TRIAGEM_DADOS_INVALIDOS;
+            }
+        }
+
+        foreach ($listaAlergias as $vo) {
+            if (!($vo instanceof TriagemVO)) {
+                return TRIAGEM_DADOS_INVALIDOS;
+            }
+            $vo->setTriagemIdAlergia($triagemId);
+            if (!$this->alergiaValida($vo)) {
+                return TRIAGEM_DADOS_INVALIDOS;
+            }
+        }
+
+        return $this->model->CadastrarTriagemCondicaoSaudeMODEL($triagemId, $listaCondicoes, $listaAlergias);
     }
 
     public function AtualizarTriagemCondicaoSaudeCTRL(TriagemVO $vo)
@@ -263,7 +283,38 @@ class ProntuarioCTRL
         return $this->model->ListarTriagemCondicaoSaudeMODEL($vo);
     }
 
-    //#endregion CONDIÇÕES DE SAÚDE
+    public function AtualizarTriagemAlergiaCTRL(TriagemVO $vo)
+    {
+        if (
+            empty($vo->getIdTriagemAlergia())
+            || empty($vo->getTriagemIdAlergia())
+            || !$this->alergiaValida($vo)
+        ) {
+            return TRIAGEM_DADOS_INVALIDOS;
+        }
+
+        return $this->model->AtualizarTriagemAlergiaMODEL($vo);
+    }
+
+    public function ExcluirTriagemAlergiaCTRL(TriagemVO $vo)
+    {
+        if (empty($vo->getIdTriagemAlergia()) || empty($vo->getTriagemIdAlergia())) {
+            return TRIAGEM_DADOS_INVALIDOS;
+        }
+
+        return $this->model->ExcluirTriagemAlergiaMODEL($vo);
+    }
+
+    public function ListarTriagemAlergiaCTRL(TriagemVO $vo)
+    {
+        if (empty($vo->getTriagemIdAlergia())) {
+            return TRIAGEM_DADOS_INVALIDOS;
+        }
+
+        return $this->model->ListarTriagemAlergiaMODEL($vo);
+    }
+
+    //#endregion CONDIÇÕES DE SAÚDE E ALERGIAS
 
 
     //#region RISCOS
@@ -403,9 +454,25 @@ class ProntuarioCTRL
 
     private function condicaoSaudeValida(TriagemVO $vo): bool
     {
-        return !empty($vo->getTipoCondicaoIdCondicaoSaude())
+        $emTratamento = $vo->getEmTratmentoCondicaoSaude();
+        $alerta = $vo->getAlertaCondicaoSaude();
 
-            && $vo->getEmTratmentoCondicaoSaude();
+        return !empty($vo->getTipoCondicaoIdCondicaoSaude())
+            && in_array($emTratamento, [0, 1], true)
+            && in_array($alerta, [0, 1], true);
+    }
+
+    private function alergiaValida(TriagemVO $vo): bool
+    {
+        $agente = trim($vo->getAgenteAlergiaAlergia());
+        $reacao = trim($vo->getReacaoAlergiaAlergia());
+
+        if ($agente === '' || mb_strlen($agente) > 100 || mb_strlen($reacao) > 100) {
+            return false;
+        }
+
+        return !empty($vo->getTipoAlergiaIdAlergia())
+            && !empty($vo->getGravidadeAlergiaIdAlergia());
     }
 
     private function riscoValido(TriagemVO $vo): bool
